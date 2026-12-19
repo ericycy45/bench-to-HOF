@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bench to Draft & Beyond</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #131c31 0%, #090d16 55%, #05070c 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(51, 65, 85, 0.78);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .grad-text {
+      background: linear-gradient(90deg, #fbbf24, #f97316, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .choice-btn:active { transform: scale(0.985); }
+    .avatar-preset-btn svg,
+    .avatar-preset-btn svg *,
+    .avatar-preset-btn span {
+      pointer-events: none !important;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pop-in { animation: popIn 0.22s ease-out; }
+    .scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #0f172a; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .tension-line { transition: opacity 0.35s ease, transform 0.35s ease; }
+  </style>
+</head>
+<body class="pb-24">
+  <!-- Top Broadcast Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-amber-500 text-slate-950 font-black text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+
+  <!-- Result Tension Modal -->
+  <div id="result-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="card rounded-3xl p-5 w-full max-w-md space-y-4 pop-in border border-slate-600/80">
+      <div class="flex items-center justify-between">
+        <span id="res-tier" class="px-3 py-1 rounded-full text-[10px] font-black border tracking-wider">SIMULATING</span>
+        <span id="res-pct" class="text-xs font-black text-amber-300 tabular-nums">1%</span>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+        <div id="res-bar" class="h-full bg-gradient-to-r from-sky-500 via-amber-400 to-orange-500 transition-all duration-75" style="width:1%"></div>
+      </div>
+      <div id="res-lines" class="space-y-1.5 min-h-[76px] text-xs font-semibold text-slate-200"></div>
+      <div id="res-chips" class="flex flex-wrap gap-1.5 min-h-[26px]"></div>
+      <button id="res-skip-btn" type="button" class="w-full py-3 rounded-2xl font-black text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 cursor-pointer">
+        Skip (Space)
+      </button>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="app" class="max-w-xl mx-auto px-3 pt-3 pb-6">
+    <!-- ==================== CREATION WIZARD ==================== -->
+    <div id="creation-screen" class="space-y-4">
+      <div class="text-center pt-2 pb-1">
+        <span class="px-3 py-1 rounded-full text-[10px] font-black tracking-widest bg-amber-500/15 text-amber-300 border border-amber-400/30">US CAREER SIM</span>
+        <h1 class="text-2xl sm:text-3xl font-black grad-text mt-2 tracking-tight">Bench to Draft & Beyond</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Road to the Hall of Fame · High School to NBA Legend</p>
+      </div>
+
+      <!-- Step Indicator -->
+      <div class="grid grid-cols-3 gap-2 text-center text-[10px] font-black">
+        <div id="step-ind-1" class="py-1.5 rounded-xl bg-amber-500 text-slate-950">1. PLAYER</div>
+        <div id="step-ind-2" class="py-1.5 rounded-xl bg-slate-800 text-slate-400">2. ARCHETYPE</div>
+        <div id="step-ind-3" class="py-1.5 rounded-xl bg-slate-800 text-slate-400">3. HIGH SCHOOL</div>
+      </div>
+
+      <!-- STEP 1: Player Identity & 16 Avatar Presets -->
+      <div id="step-1" class="card rounded-3xl p-4 space-y-4 pop-in">
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <div id="preview-avatar" class="w-16 h-16 shrink-0 rounded-2xl bg-slate-800 border border-amber-400/50 flex items-center justify-center overflow-hidden"></div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] font-black text-amber-300 uppercase tracking-wider">Prospect Preview</div>
+            <div id="preview-name" class="text-base font-black text-white truncate">Jalen Carter</div>
+            <div id="preview-meta" class="text-[11px] text-slate-400 font-semibold">Jersey #7 · Preset #1 · Class of 2027</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="player-name" class="block text-[10px] font-black text-slate-400 uppercase">Player Name</label>
+          <div class="flex gap-2">
+            <input id="player-name" type="text" maxlength="24" value="Jalen Carter" placeholder="Enter name..."
+              class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-bold focus:outline-none focus:border-amber-400" />
+            <button id="btn-rand-name" type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-amber-300 cursor-pointer shrink-0">
+              Random
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="player-jersey" class="text-[10px] font-black text-slate-400 uppercase">Jersey Number</label>
+            <input id="player-jersey" type="text" maxlength="2" value="7"
+              class="w-16 px-2 py-1 text-center rounded-lg bg-slate-900 border border-slate-700 text-amber-300 text-xs font-black focus:outline-none focus:border-amber-400" />
+          </div>
+          <div id="jersey-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[10px] font-black text-slate-400 uppercase">Select Player Preset (16)</label>
+            <span id="preset-label" class="text-[10px] font-bold text-amber-300">Preset #1</span>
+          </div>
+          <div id="avatar-gallery" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <button id="btn-to-step2" type="button"
+          class="w-full py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 cursor-pointer">
+          Next: Choose Archetype &rarr;
+        </button>
+      </div>
+
+      <!-- STEP 2: Position & Archetype (5 x 3 = 15) -->
+      <div id="step-2" class="card rounded-3xl p-4 space-y-4 hidden pop-in">
+        <div>
+          <label class="block text-[10px] font-black text-slate-400 uppercase mb-2">Position</label>
+          <div id="pos-tabs" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-black text-slate-400 uppercase mb-2">Archetype (3 per Position)</label>
+          <div id="arch-list" class="space-y-2"></div>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-back-step1" type="button" class="w-1/3 py-3 rounded-2xl font-black text-xs bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer">&larr; Back</button>
+          <button id="btn-to-step3" type="button" class="w-2/3 py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 cursor-pointer">Next: High School &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: National Top 10 + 12 State Prep Hubs -->
+      <div id="step-3" class="card rounded-3xl p-4 space-y-4 hidden pop-in">
+        <div class="flex gap-2">
+          <button id="tab-hs-nat" type="button" class="flex-1 py-2 rounded-xl text-xs font-black bg-amber-500 text-slate-950 cursor-pointer">National Top 10</button>
+          <button id="tab-hs-state" type="button" class="flex-1 py-2 rounded-xl text-xs font-black bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer">12 State Hubs</button>
+        </div>
+        <div id="hs-list" class="grid grid-cols-1 gap-2 max-h-72 overflow-y-auto scrollbar-thin pr-1"></div>
+        <div class="flex gap-2">
+          <button id="btn-back-step2" type="button" class="w-1/3 py-3 rounded-2xl font-black text-xs bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer">&larr; Back</button>
+          <button id="btn-start-career" type="button" class="w-2/3 py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 cursor-pointer">Start Career Tip-Off</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ACTIVE GAME SHELL ==================== -->
+    <div id="game-screen" class="hidden space-y-3">
+      <!-- Persistent Top HUD -->
+      <div id="hud" class="card rounded-2xl p-3 flex items-center gap-3 sticky top-2 z-30 backdrop-blur-md"></div>
+
+      <!-- 5 Dedicated Full-Screen Pages -->
+      <div id="page-career"></div>
+      <div id="page-scouting" class="hidden"></div>
+      <div id="page-shop" class="hidden"></div>
+      <div id="page-trophies" class="hidden"></div>
+      <div id="page-contract" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar (5 Dedicated Pages) -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800 backdrop-blur-md hidden">
+    <div class="max-w-xl mx-auto grid grid-cols-5">
+      <button type="button" data-nav="career" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-amber-400 cursor-pointer">
+        <span class="text-base leading-none">&#127936;</span>
+        <span class="text-[9px] font-black uppercase">Career</span>
+      </button>
+      <button type="button" data-nav="scouting" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400 cursor-pointer">
+        <span class="text-base leading-none">&#128202;</span>
+        <span class="text-[9px] font-black uppercase">Scouting</span>
+      </button>
+      <button type="button" data-nav="shop" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400 cursor-pointer">
+        <span class="text-base leading-none">&#128722;</span>
+        <span class="text-[9px] font-black uppercase">Shop</span>
+      </button>
+      <button type="button" data-nav="trophies" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400 cursor-pointer">
+        <span class="text-base leading-none">&#127942;</span>
+        <span class="text-[9px] font-black uppercase">Trophies</span>
+      </button>
+      <button type="button" data-nav="contract" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400 cursor-pointer">
+        <span class="text-base leading-none">&#128196;</span>
+        <span class="text-[9px] font-black uppercase">Contract</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ==================== UTILITIES ====================
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffle(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    function fmtCash(n) {
+      n = Math.round(n || 0);
+      if (n >= 1000000) return '$' + (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + 'M';
+      if (n >= 1000) return '$' + Math.round(n / 1000) + 'K';
+      return '$' + n;
+    }
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.add('opacity-0'); }, 2300);
+    }
+
+    // ==================== STATIC DATA ====================
+    var FIRST_NAMES = ['Jalen','Marcus','Trey','Devon','Caleb','Malik','Jordan','Darius','Tyler','Zion','Bryce','Kobe','Cam','Isaiah','Noah','Jayden','Cole','Xavier','Andre','Kyrie'];
+    var LAST_NAMES = ['Carter','Brooks','Mitchell','Hayes','Walker','Grant','Bennett','Foster','Reed','Coleman','Turner','Scott','James','Barnes','Simmons','Perry','Powell','Butler','Long','Hughes'];
+    var JERSEY_CHIPS = ['00','0','1','2','3','5','7','10','11','13','23','24','30','34'];
+
+    var AVATAR_PRESETS = [
+      { id:0, skin:'#f1c27d', hair:'#1e1b18', style:'fade', jCol:'#d97706', jTrim:'#fef08a', acc:'band' },
+      { id:1, skin:'#8d5524', hair:'#111827', style:'afro', jCol:'#2563eb', jTrim:'#93c5fd', acc:'none' },
+      { id:2, skin:'#c68642', hair:'#1f2937', style:'dreads', jCol:'#dc2626', jTrim:'#fca5a5', acc:'sleeve' },
+      { id:3, skin:'#ffdbac', hair:'#4b3621', style:'curly', jCol:'#059669', jTrim:'#6ee7b7', acc:'none' },
+      { id:4, skin:'#5c381f', hair:'#0f172a', style:'buzz', jCol:'#7c3aed', jTrim:'#c4b5fd', acc:'band' },
+      { id:5, skin:'#e0ac69', hair:'#292524', style:'braids', jCol:'#0284c7', jTrim:'#bae6fd', acc:'none' },
+      { id:6, skin:'#a3693a', hair:'#18181b', style:'high', jCol:'#ea580c', jTrim:'#fed7aa', acc:'glasses' },
+      { id:7, skin:'#f5cfa0', hair:'#6b4423', style:'fade', jCol:'#0f766e', jTrim:'#99f6e4', acc:'none' },
+      { id:8, skin:'#6e4226', hair:'#09090b', style:'dreads', jCol:'#b91c1c', jTrim:'#fecaca', acc:'band' },
+      { id:9, skin:'#d49a6a', hair:'#27272a', style:'curly', jCol:'#4338ca', jTrim:'#a5b4fc', acc:'none' },
+      { id:10, skin:'#ffdbac', hair:'#b45309', style:'buzz', jCol:'#be123c', jTrim:'#fecdd3', acc:'none' },
+      { id:11, skin:'#8d5524', hair:'#111827', style:'braids', jCol:'#15803d', jTrim:'#86efac', acc:'band' },
+      { id:12, skin:'#c68642', hair:'#0f172a', style:'high', jCol:'#1d4ed8', jTrim:'#bfdbfe', acc:'none' },
+      { id:13, skin:'#4e2e16', hair:'#020617', style:'fade', jCol:'#a16207', jTrim:'#fde047', acc:'glasses' },
+      { id:14, skin:'#e0ac69', hair:'#3f3f46', style:'afro', jCol:'#6d28d9', jTrim:'#ddd6fe', acc:'none' },
+      { id:15, skin:'#f1c27d', hair:'#1c1917', style:'buzz', jCol:'#0e7490', jTrim:'#a5f3fc', acc:'band' }
+    ];
+
+    function renderAvatarSVG(preset, jersey, sizePx) {
+      var p = preset || AVATAR_PRESETS[0];
+      var jNum = jersey || '7';
+      var hairEl = '';
+      if (p.style === 'afro') hairEl = '<circle cx="32" cy="19" r="14" fill="' + p.hair + '" style="pointer-events:none"/>';
+      else if (p.style === 'dreads') hairEl = '<path d="M18 18 Q32 4 46 18 L48 30 L43 28 L42 20 L22 20 L21 28 L16 30 Z" fill="' + p.hair + '" style="pointer-events:none"/>';
+      else if (p.style === 'curly') hairEl = '<path d="M20 20 Q23 7 32 8 Q41 7 44 20 Z" fill="' + p.hair + '" style="pointer-events:none"/>';
+      else if (p.style === 'high') hairEl = '<rect x="20" y="7" width="24" height="12" rx="4" fill="' + p.hair + '" style="pointer-events:none"/>';
+      else if (p.style === 'braids') hairEl = '<path d="M19 19 Q32 6 45 19 L46 27 L41 27 L41 18 L23 18 L23 27 L18 27 Z" fill="' + p.hair + '" style="pointer-events:none"/>';
+      else hairEl = '<path d="M20 21 Q32 8 44 21 Z" fill="' + p.hair + '" style="pointer-events:none"/>';
+      var bandEl = p.acc === 'band' ? '<rect x="20" y="18" width="24" height="3.5" rx="1.5" fill="' + p.jTrim + '" style="pointer-events:none"/>' : '';
+      var glassEl = p.acc === 'glasses' ? '<g stroke="#f8fafc" stroke-width="1.3" fill="rgba(15,23,42,0.5)" style="pointer-events:none"><rect x="23" y="22" width="7" height="5" rx="1.5" style="pointer-events:none"/><rect x="34" y="22" width="7" height="5" rx="1.5" style="pointer-events:none"/><line x1="30" y1="24" x2="34" y2="24" style="pointer-events:none"/></g>' : '';
+      return '<svg width="' + sizePx + '" height="' + sizePx + '" viewBox="0 0 64 64" style="pointer-events:none;display:block">'
+        + '<rect width="64" height="64" rx="14" fill="#0f172a" style="pointer-events:none"/>'
+        + '<circle cx="32" cy="54" r="24" fill="' + p.jCol + '" opacity="0.22" style="pointer-events:none"/>'
+        + '<path d="M14 62 Q16 40 32 40 Q48 40 50 62 Z" fill="' + p.jCol + '" stroke="' + p.jTrim + '" stroke-width="1.5" style="pointer-events:none"/>'
+        + '<rect x="28" y="34" width="8" height="8" rx="3" fill="' + p.skin + '" style="pointer-events:none"/>'
+        + '<circle cx="32" cy="24" r="11.5" fill="' + p.skin + '" style="pointer-events:none"/>'
+        + hairEl + bandEl
+        + '<circle cx="27.5" cy="24.5" r="1.4" fill="#0f172a" style="pointer-events:none"/><circle cx="36.5" cy="24.5" r="1.4" fill="#0f172a" style="pointer-events:none"/>'
+        + '<path d="M28.5 30 Q32 32.5 35.5 30" stroke="#0f172a" stroke-width="1.3" fill="none" stroke-linecap="round" style="pointer-events:none"/>'
+        + glassEl
+        + '<text x="32" y="56" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900" font-family="Inter,sans-serif" style="pointer-events:none">' + jNum + '</text>'
+        + '</svg>';
+    }
+
+    var POSITIONS = ['PG','SG','SF','PF','C'];
+    var ARCHETYPES = {
+      PG: [
+        { name:'Floor General', desc:'Elite court vision, low turnovers, calm under pressure.', comp:'Chris Paul', bonus:{ playmaking:12, shooting:4, finishing:0, defense:4, athleticism:2 } },
+        { name:'Logo Sniper', desc:'Deep pull-up threes and relentless off-ball movement.', comp:'Stephen Curry', bonus:{ playmaking:6, shooting:14, finishing:2, defense:0, athleticism:2 } },
+        { name:'Rim-Pressure Guard', desc:'Blistering first step and downhill finishing.', comp:'Ja Morant', bonus:{ playmaking:6, shooting:2, finishing:10, defense:0, athleticism:10 } }
+      ],
+      SG: [
+        { name:'3-Level Scorer', desc:'Unstoppable mid-range, deep ball, and footwork.', comp:'Devin Booker', bonus:{ playmaking:4, shooting:12, finishing:6, defense:0, athleticism:4 } },
+        { name:'3&D Lockdown', desc:'Hounds perimeter stars and drills corner threes.', comp:'Klay Thompson', bonus:{ playmaking:0, shooting:10, finishing:2, defense:12, athleticism:4 } },
+        { name:'Athletic Slasher', desc:'High-flying dunker who ignites transition runs.', comp:'Anthony Edwards', bonus:{ playmaking:2, shooting:4, finishing:10, defense:4, athleticism:10 } }
+      ],
+      SF: [
+        { name:'Two-Way Wing', desc:'Balanced stopper who creates his own shot late.', comp:'Jayson Tatum', bonus:{ playmaking:4, shooting:8, finishing:6, defense:8, athleticism:4 } },
+        { name:'Point Forward', desc:'Oversized creator who runs the offense from the wing.', comp:'LeBron James', bonus:{ playmaking:12, shooting:4, finishing:8, defense:2, athleticism:6 } },
+        { name:'Perimeter Menace', desc:'Clamps opponents and scores off turnovers.', comp:'Kawhi Leonard', bonus:{ playmaking:2, shooting:6, finishing:6, defense:14, athleticism:4 } }
+      ],
+      PF: [
+        { name:'Stretch Four', desc:'Spaces the floor and punishes slow bigs.', comp:'Kevin Durant', bonus:{ playmaking:4, shooting:12, finishing:4, defense:4, athleticism:4 } },
+        { name:'Transition Freak', desc:'Dominates the paint with unmatched length and speed.', comp:'Giannis Antetokounmpo', bonus:{ playmaking:2, shooting:0, finishing:14, defense:8, athleticism:10 } },
+        { name:'Small-Ball Anchor', desc:'Switches 1-5, rebounds, and triggers fast breaks.', comp:'Draymond Green', bonus:{ playmaking:8, shooting:2, finishing:4, defense:14, athleticism:4 } }
+      ],
+      C: [
+        { name:'Point Center', desc:'Triple-double maestro with soft touch around the rim.', comp:'Nikola Jokic', bonus:{ playmaking:14, shooting:8, finishing:8, defense:2, athleticism:0 } },
+        { name:'Unicorn Rim Protector', desc:'Blocks everything and drills step-back threes.', comp:'Victor Wembanyama', bonus:{ playmaking:2, shooting:8, finishing:6, defense:14, athleticism:6 } },
+        { name:'Paint Beast', desc:'Crushes the glass and finishes through contact.', comp:'Anthony Davis', bonus:{ playmaking:0, shooting:2, finishing:14, defense:12, athleticism:6 } }
+      ]
+    };
+
+    var HS_NATIONAL_TOP10 = [
+      { name:'Montverde Academy (FL)', tier:'National #1', hype:18 },
+      { name:'IMG Academy (FL)', tier:'National #2', hype:17 },
+      { name:'Oak Hill Academy (VA)', tier:'National #3', hype:16 },
+      { name:'Sierra Canyon (CA)', tier:'National #4', hype:17 },
+      { name:'Link Academy (MO)', tier:'National #5', hype:15 },
+      { name:'Prolific Prep (CA)', tier:'National #6', hype:15 },
+      { name:'Sunrise Christian (KS)', tier:'National #7', hype:14 },
+      { name:'AZ Compass Prep (AZ)', tier:'National #8', hype:14 },
+      { name:'Brewster Academy (NH)', tier:'National #9', hype:14 },
+      { name:'La Lumiere (IN)', tier:'National #10', hype:13 }
+    ];
+
+    var HS_STATE_HUBS = [
+      { name:'Texas Prep Circuit (TX)', tier:'State Hub', hype:9 },
+      { name:'SoCal Metro League (CA)', tier:'State Hub', hype:10 },
+      { name:'New York PSAL (NY)', tier:'State Hub', hype:10 },
+      { name:'Chicago Public League (IL)', tier:'State Hub', hype:10 },
+      { name:'Atlanta Metro Prep (GA)', tier:'State Hub', hype:9 },
+      { name:'DMV Private League (MD/DC)', tier:'State Hub', hype:10 },
+      { name:'Miami-Dade Prep (FL)', tier:'State Hub', hype:9 },
+      { name:'Ohio D1 Prep (OH)', tier:'State Hub', hype:8 },
+      { name:'North Carolina Prep (NC)', tier:'State Hub', hype:9 },
+      { name:'Indiana Hoosier Prep (IN)', tier:'State Hub', hype:9 },
+      { name:'Michigan Metro Prep (MI)', tier:'State Hub', hype:8 },
+      { name:'Pacific NW Prep (WA/OR)', tier:'State Hub', hype:8 }
+    ];
+
+    var NCAA_COLLEGES = [
+      { name:'Duke', conf:'ACC', prestige:96 },{ name:'North Carolina', conf:'ACC', prestige:95 },{ name:'Louisville', conf:'ACC', prestige:84 },{ name:'Virginia', conf:'ACC', prestige:86 },{ name:'Syracuse', conf:'ACC', prestige:82 },{ name:'Miami', conf:'ACC', prestige:79 },{ name:'Florida State', conf:'ACC', prestige:76 },{ name:'NC State', conf:'ACC', prestige:78 },
+      { name:'Kansas', conf:'Big 12', prestige:96 },{ name:'Houston', conf:'Big 12', prestige:91 },{ name:'Baylor', conf:'Big 12', prestige:89 },{ name:'Arizona', conf:'Big 12', prestige:90 },{ name:'Texas Tech', conf:'Big 12', prestige:80 },{ name:'Iowa State', conf:'Big 12', prestige:83 },{ name:'Kansas State', conf:'Big 12', prestige:75 },{ name:'BYU', conf:'Big 12', prestige:77 },
+      { name:'Kentucky', conf:'SEC', prestige:96 },{ name:'Tennessee', conf:'SEC', prestige:88 },{ name:'Auburn', conf:'SEC', prestige:87 },{ name:'Alabama', conf:'SEC', prestige:88 },{ name:'Florida', conf:'SEC', prestige:85 },{ name:'Arkansas', conf:'SEC', prestige:84 },{ name:'Texas', conf:'SEC', prestige:86 },{ name:'LSU', conf:'SEC', prestige:78 },
+      { name:'Michigan State', conf:'Big Ten', prestige:90 },{ name:'Purdue', conf:'Big Ten', prestige:90 },{ name:'UCLA', conf:'Big Ten', prestige:93 },{ name:'Indiana', conf:'Big Ten', prestige:86 },{ name:'Illinois', conf:'Big Ten', prestige:85 },{ name:'Michigan', conf:'Big Ten', prestige:84 },{ name:'Ohio State', conf:'Big Ten', prestige:81 },{ name:'USC', conf:'Big Ten', prestige:80 },
+      { name:'UConn', conf:'Big East', prestige:95 },{ name:'Villanova', conf:'Big East', prestige:90 },{ name:'Creighton', conf:'Big East', prestige:84 },{ name:'Marquette', conf:'Big East', prestige:86 },{ name:'Xavier', conf:'Big East', prestige:79 },{ name:'St. Johns', conf:'Big East', prestige:78 },
+      { name:'Gonzaga', conf:'WCC', prestige:91 },{ name:'Saint Marys', conf:'WCC', prestige:78 },{ name:'San Diego State', conf:'MWC', prestige:83 },{ name:'Memphis', conf:'AAC', prestige:81 },{ name:'Oregon', conf:'Big Ten', prestige:82 },{ name:'Wisconsin', conf:'Big Ten', prestige:81 },{ name:'Maryland', conf:'Big Ten', prestige:78 },{ name:'Clemson', conf:'ACC', prestige:79 },{ name:'TCU', conf:'Big 12', prestige:76 },{ name:'Oklahoma', conf:'SEC', prestige:77 },{ name:'Georgia', conf:'SEC', prestige:73 },{ name:'Vanderbilt', conf:'SEC', prestige:72 }
+    ];
+
+    var NBA_TEAMS = [
+      { name:'Boston Celtics', abbr:'BOS', col:'#16a34a' },{ name:'Denver Nuggets', abbr:'DEN', col:'#0ea5e9' },{ name:'Oklahoma City Thunder', abbr:'OKC', col:'#3b82f6' },{ name:'Milwaukee Bucks', abbr:'MIL', col:'#15803d' },{ name:'Minnesota Timberwolves', abbr:'MIN', col:'#2563eb' },{ name:'New York Knicks', abbr:'NYK', col:'#f97316' },
+      { name:'Los Angeles Lakers', abbr:'LAL', col:'#a855f7' },{ name:'Golden State Warriors', abbr:'GSW', col:'#eab308' },{ name:'Phoenix Suns', abbr:'PHX', col:'#ea580c' },{ name:'Dallas Mavericks', abbr:'DAL', col:'#0284c7' },{ name:'Philadelphia 76ers', abbr:'PHI', col:'#1d4ed8' },{ name:'Miami Heat', abbr:'MIA', col:'#dc2626' },
+      { name:'Cleveland Cavaliers', abbr:'CLE', col:'#991b1b' },{ name:'San Antonio Spurs', abbr:'SAS', col:'#94a3b8' },{ name:'Memphis Grizzlies', abbr:'MEM', col:'#60a5fa' },{ name:'Sacramento Kings', abbr:'SAC', col:'#7c3aed' },{ name:'Indiana Pacers', abbr:'IND', col:'#facc15' },{ name:'Orlando Magic', abbr:'ORL', col:'#2563eb' },
+      { name:'Houston Rockets', abbr:'HOU', col:'#e11d48' },{ name:'Atlanta Hawks', abbr:'ATL', col:'#ef4444' },{ name:'Chicago Bulls', abbr:'CHI', col:'#dc2626' },{ name:'LA Clippers', abbr:'LAC', col:'#3b82f6' },{ name:'New Orleans Pelicans', abbr:'NOP', col:'#1e40af' },{ name:'Toronto Raptors', abbr:'TOR', col:'#dc2626' },
+      { name:'Brooklyn Nets', abbr:'BKN', col:'#cbd5e1' },{ name:'Utah Jazz', abbr:'UTA', col:'#6366f1' },{ name:'Portland Trail Blazers', abbr:'POR', col:'#e11d48' },{ name:'Charlotte Hornets', abbr:'CHA', col:'#0891b2' },{ name:'Detroit Pistons', abbr:'DET', col:'#2563eb' },{ name:'Washington Wizards', abbr:'WAS', col:'#e11d48' }
+    ];
+
+    function seedRealNBARoster() {
+      return [
+        { name:'Nikola Jokic', team:'Denver Nuggets', abbr:'DEN', pos:'C', age:31, ovr:97, sho:88, ply:98, def:78, isRookie:false },
+        { name:'Giannis Antetokounmpo', team:'Milwaukee Bucks', abbr:'MIL', pos:'PF', age:31, ovr:96, sho:68, ply:83, def:92, isRookie:false },
+        { name:'Luka Doncic', team:'Dallas Mavericks', abbr:'DAL', pos:'PG', age:27, ovr:96, sho:91, ply:96, def:70, isRookie:false },
+        { name:'Shai Gilgeous-Alexander', team:'Oklahoma City Thunder', abbr:'OKC', pos:'PG', age:28, ovr:95, sho:89, ply:88, def:86, isRookie:false },
+        { name:'Jayson Tatum', team:'Boston Celtics', abbr:'BOS', pos:'SF', age:28, ovr:94, sho:89, ply:82, def:85, isRookie:false },
+        { name:'Anthony Edwards', team:'Minnesota Timberwolves', abbr:'MIN', pos:'SG', age:25, ovr:93, sho:88, ply:80, def:84, isRookie:false },
+        { name:'Victor Wembanyama', team:'San Antonio Spurs', abbr:'SAS', pos:'C', age:22, ovr:93, sho:82, ply:76, def:97, isRookie:false },
+        { name:'Joel Embiid', team:'Philadelphia 76ers', abbr:'PHI', pos:'C', age:32, ovr:92, sho:85, ply:75, def:90, isRookie:false },
+        { name:'Stephen Curry', team:'Golden State Warriors', abbr:'GSW', pos:'PG', age:38, ovr:91, sho:99, ply:89, def:70, isRookie:false },
+        { name:'Kevin Durant', team:'Phoenix Suns', abbr:'PHX', pos:'PF', age:37, ovr:91, sho:95, ply:80, def:79, isRookie:false },
+        { name:'LeBron James', team:'Los Angeles Lakers', abbr:'LAL', pos:'SF', age:41, ovr:90, sho:84, ply:93, def:77, isRookie:false },
+        { name:'Anthony Davis', team:'Los Angeles Lakers', abbr:'LAL', pos:'C', age:33, ovr:91, sho:76, ply:72, def:94, isRookie:false },
+        { name:'Devin Booker', team:'Phoenix Suns', abbr:'PHX', pos:'SG', age:29, ovr:91, sho:92, ply:83, def:74, isRookie:false },
+        { name:'Jalen Brunson', team:'New York Knicks', abbr:'NYK', pos:'PG', age:30, ovr:90, sho:88, ply:88, def:72, isRookie:false },
+        { name:'Donovan Mitchell', team:'Cleveland Cavaliers', abbr:'CLE', pos:'SG', age:30, ovr:90, sho:89, ply:82, def:76, isRookie:false },
+        { name:'Tyrese Haliburton', team:'Indiana Pacers', abbr:'IND', pos:'PG', age:26, ovr:89, sho:87, ply:95, def:71, isRookie:false },
+        { name:'Jaylen Brown', team:'Boston Celtics', abbr:'BOS', pos:'SF', age:29, ovr:89, sho:84, ply:76, def:86, isRookie:false },
+        { name:'Ja Morant', team:'Memphis Grizzlies', abbr:'MEM', pos:'PG', age:27, ovr:89, sho:79, ply:88, def:72, isRookie:false },
+        { name:'Paolo Banchero', team:'Orlando Magic', abbr:'ORL', pos:'PF', age:24, ovr:88, sho:80, ply:82, def:78, isRookie:false },
+        { name:'Bam Adebayo', team:'Miami Heat', abbr:'MIA', pos:'C', age:29, ovr:88, sho:74, ply:80, def:92, isRookie:false },
+        { name:'Chet Holmgren', team:'Oklahoma City Thunder', abbr:'OKC', pos:'C', age:24, ovr:87, sho:84, ply:74, def:91, isRookie:false },
+        { name:'Rudy Gobert', team:'Minnesota Timberwolves', abbr:'MIN', pos:'C', age:34, ovr:84, sho:48, ply:60, def:94, isRookie:false },
+        { name:'Trae Young', team:'Atlanta Hawks', abbr:'ATL', pos:'PG', age:28, ovr:87, sho:88, ply:94, def:62, isRookie:false },
+        { name:'DeAaron Fox', team:'Sacramento Kings', abbr:'SAC', pos:'PG', age:28, ovr:87, sho:83, ply:85, def:79, isRookie:false },
+        { name:'Alperen Sengun', team:'Houston Rockets', abbr:'HOU', pos:'C', age:24, ovr:86, sho:75, ply:87, def:78, isRookie:false },
+        { name:'Scottie Barnes', team:'Toronto Raptors', abbr:'TOR', pos:'SF', age:25, ovr:86, sho:77, ply:84, def:85, isRookie:false }
+      ];
+    }
+
+    var NBA_LEGENDS = [
+      { name:'Michael Jordan', pos:['SG','SF'], style:'scoring', comp:'Unmatched scorer and Finals closer who defined winning.' },
+      { name:'LeBron James', pos:['SF','PF','PG'], style:'allaround', comp:'Relentless two-decade force dominating every statistical column.' },
+      { name:'Stephen Curry', pos:['PG','SG'], style:'shooting', comp:'Greatest shooter to ever touch a basketball; bent every defense.' },
+      { name:'Kevin Durant', pos:['PF','SF'], style:'shooting', comp:'Unblockable 3-level scorer with effortless efficiency.' },
+      { name:'Tim Duncan', pos:['PF','C'], style:'defense', comp:'Quietly dominant anchor who collected rings with timeless fundamentals.' },
+      { name:'Hakeem Olajuwon', pos:['C','PF'], style:'defense', comp:'Elite rim protector and unstoppable two-way Finals centerpiece.' },
+      { name:'Magic Johnson', pos:['PG','SF'], style:'playmaking', comp:'Showtime maestro who lifted every teammate to championship heights.' },
+      { name:'Chris Paul', pos:['PG'], style:'playmaking', comp:'Tactical floor general who controlled pace and racked up assists.' },
+      { name:'Kobe Bryant', pos:['SG','SF'], style:'scoring', comp:'Fearless killer who lived for the brightest playoff lights.' },
+      { name:'Giannis Antetokounmpo', pos:['PF','C'], style:'defense', comp:'Two-way freight train who overwhelmed opponents in the paint.' }
+    ];
+
+    var SHOP_ITEMS = [
+      { id:'s_shoes', tier:1, name:'Carbon-Plate Hoops Shoes', cost:15000, stat:'athleticism', gain:2, desc:'Explosive first step & bounce.' },
+      { id:'s_shoot', tier:1, name:'Shooting Machine Rental', cost:25000, stat:'shooting', gain:2, desc:'1,000 reps a day all offseason.' },
+      { id:'s_ball', tier:1, name:'Weighted Handle Kit', cost:40000, stat:'playmaking', gain:2, desc:'Tighter crossover & vision.' },
+      { id:'s_ice', tier:1, name:'Home Cold Plunge Tub', cost:75000, stat:'defense', gain:2, fat:-25, desc:'Faster recovery & lateral pop.' },
+      { id:'s_coach', tier:2, name:'Private Shooting Coach', cost:180000, stat:'shooting', gain:3, desc:'Refines mechanics for elite range.' },
+      { id:'s_chef', tier:2, name:'Personal Sports Chef', cost:280000, stat:'athleticism', gain:3, fat:-30, desc:'Peak stamina & lean muscle.' },
+      { id:'s_film', tier:2, name:'Ex-NBA Film Analyst', cost:420000, stat:'playmaking', gain:3, desc:'Reads coverages 2 steps ahead.' },
+      { id:'s_def', tier:2, name:'Lockdown Wing Clinic', cost:600000, stat:'defense', gain:3, desc:'Active hands & elite closeouts.' },
+      { id:'s_cryo', tier:3, name:'Private Cryo & Hyperbaric Suite', cost:1800000, stat:'athleticism', gain:4, fat:-45, desc:'World-class body maintenance.' },
+      { id:'s_lab', tier:3, name:'Biomechanics Jump Lab', cost:3200000, stat:'shooting', gain:4, desc:'Laser-tuned release & arc.' },
+      { id:'s_camp', tier:3, name:'Hall of Fame Mentor Camp', cost:5500000, stat:'playmaking', gain:4, hype:8, desc:'Secrets from retired icons.' },
+      { id:'s_bio', tier:4, name:'Global Bio-Hacking Institute', cost:28000000, stat:'athleticism', gain:5, fat:-60, desc:'Extends your prime by years.' },
+      { id:'s_acad', tier:4, name:'Signature Training Facility', cost:52000000, stat:'shooting', gain:5, hype:14, desc:'Your own private NBA gym.' },
+      { id:'s_brand', tier:4, name:'Billion-Dollar Brand Equity', cost:85000000, stat:'finishing', gain:5, hype:20, desc:'Global superstar aura & strength.' },
+      { id:'s_dynasty', tier:4, name:'Legacy Recovery Empire', cost:120000000, stat:'defense', gain:6, fat:-80, desc:'Peak durability & two-way dominance.' }
+    ];
+
+    var TROPHY_DEFS = [
+      { key:'rings', short:'NBA Title', icon:'&#128141;' },
+      { key:'mvps', short:'MVP', icon:'&#127942;' },
+      { key:'fmvps', short:'Finals MVP', icon:'&#127894;' },
+      { key:'dpoys', short:'DPOY', icon:'&#128737;' },
+      { key:'roys', short:'ROY', icon:'&#11088;' },
+      { key:'mips', short:'MIP', icon:'&#128200;' },
+      { key:'smotys', short:'6MOTY', icon:'&#128188;' },
+      { key:'clutches', short:'Clutch', icon:'&#128293;' },
+      { key:'asMvps', short:'All-Star MVP', icon:'&#127775;' },
+      { key:'confMvps', short:'ECF/WCF MVP', icon:'&#127941;' },
+      { key:'allNba1', short:'All-NBA 1st', icon:'&#129351;' },
+      { key:'allNba2', short:'All-NBA 2nd', icon:'&#129352;' },
+      { key:'allNba3', short:'All-NBA 3rd', icon:'&#129353;' },
+      { key:'allDef1', short:'All-Def 1st', icon:'&#128274;' },
+      { key:'allDef2', short:'All-Def 2nd', icon:'&#128737;' },
+      { key:'allRook1', short:'All-Rook 1st', icon:'&#127936;' },
+      { key:'allRook2', short:'All-Rook 2nd', icon:'&#127936;' },
+      { key:'scoreLead', short:'Scoring Ldr', icon:'&#127919;' },
+      { key:'rebLead', short:'Reb Ldr', icon:'&#128170;' },
+      { key:'astLead', short:'Ast Ldr', icon:'&#129504;' },
+      { key:'stlLead', short:'Stl Ldr', icon:'&#9889;' },
+      { key:'blkLead', short:'Blk Ldr', icon:'&#128737;' },
+      { key:'threeLead', short:'3PT% Ldr', icon:'&#128640;' }
+    ];
+
+    var HS_EVENTS = [
+      { id:'hs_open', tag:'OPENING NIGHT', title:'Packed Gym Season Opener', desc:'Local scouts are in the bleachers watching your first big night.', choices:[
+        { label:'Hunt the highlight dunk', sub:'ATH · High Risk', stat:'athleticism', gain:3, hype:8, fat:12, risk:0.32 },
+        { label:'Run the offense cleanly', sub:'PLY · Safe', stat:'playmaking', gain:2, trust:8, fat:8, risk:0.15 },
+        { label:'Lock up their top guard', sub:'DEF · Balanced', stat:'defense', gain:2, trust:6, fat:10, risk:0.20 }
+      ]},
+      { id:'hs_aau', tag:'AAU CIRCUIT', title:'Nike EYBL Showcase Weekend', desc:'College assistants line the baseline three rows deep.', choices:[
+        { label:'Shoot off the dribble', sub:'SHO · High Reward', stat:'shooting', gain:3, hype:10, fat:14, risk:0.30 },
+        { label:'Sign local NIL apparel deal', sub:'NIL +$15K', cash:15000, hype:6, risk:0.10 },
+        { label:'Attack the paint relentlessly', sub:'FIN · Balanced', stat:'finishing', gain:2, hype:6, fat:12, risk:0.22 }
+      ]},
+      { id:'hs_study', tag:'ACADEMICS', title:'Midterm Crunch Week', desc:'A tough chemistry exam hits right before a rivalry road trip.', choices:[
+        { label:'Hit the library all night', sub:'GPA +0.4 · FAT +10', gpa:0.4, fat:10, risk:0.10 },
+        { label:'Balance gym & study group', sub:'SHO +1 · GPA +0.2', stat:'shooting', gain:1, gpa:0.2, fat:8, risk:0.15 },
+        { label:'Skip review for extra shots', sub:'SHO +3 · GPA -0.3', stat:'shooting', gain:3, gpa:-0.3, risk:0.25 }
+      ]},
+      { id:'hs_press', tag:'INTERVIEW', title:'National Prep Spotlight Interview', desc:'A viral hoop media outlet asks if you are the best player in the nation.', choices:[
+        { label:'"Nobody can guard me."', sub:'HYPE +12 · Rivalry!', hype:12, rivalry:true, risk:0.24 },
+        { label:'"Credit my coaches & teammates."', sub:'TRUST +10 · NIL +$10K', trust:10, cash:10000, risk:0.08 },
+        { label:'"Just watch the film."', sub:'SHO +2 · Calm', stat:'shooting', gain:2, hype:4, risk:0.16 }
+      ]},
+      { id:'hs_camp', tag:'ELITE CAMP', title:'Top-100 Summer Camp Invitation', desc:'Every five-star prospect in the country is trying to prove a point.', choices:[
+        { label:'Guard the #1 ranked prospect', sub:'DEF +3 · High Risk', stat:'defense', gain:3, hype:10, fat:14, risk:0.30 },
+        { label:'Show off deep range', sub:'SHO +3 · HYPE +8', stat:'shooting', gain:3, hype:8, fat:10, risk:0.26 },
+        { label:'Accept regional sneaker sponsor', sub:'NIL +$25K', cash:25000, hype:5, risk:0.08 }
+      ]}
+    ];
+
+    var COL_EVENTS = [
+      { id:'col_noncon', tag:'NON-CONFERENCE', title:'Champions Classic on National TV', desc:'Your first prime-time college spotlight against a Blue Blood powerhouse.', choices:[
+        { label:'Take over in the 2nd half', sub:'SHO +3 · HYPE +12', stat:'shooting', gain:3, hype:12, fat:15, risk:0.30 },
+        { label:'Facilitate for hot shooters', sub:'PLY +3 · TRUST +10', stat:'playmaking', gain:3, trust:10, fat:10, risk:0.18 },
+        { label:'Anchor the paint & rebound', sub:'DEF +2 · FIN +1', stat:'defense', gain:2, fat:12, risk:0.18 }
+      ]},
+      { id:'col_nil', tag:'NIL DEAL', title:'Regional Auto & Drink Collective Offer', desc:'Booster collective offers a major NIL check for weekend appearances.', choices:[
+        { label:'Take full NIL campaign', sub:'+$85K · FAT +12', cash:85000, hype:8, fat:12, risk:0.10 },
+        { label:'Take smaller deal, stay in gym', sub:'+$40K · SHO +2', cash:40000, stat:'shooting', gain:2, risk:0.12 },
+        { label:'Decline for pure draft prep', sub:'ATH +2 · TRUST +8', stat:'athleticism', gain:2, trust:8, risk:0.14 }
+      ]},
+      { id:'col_rival', tag:'RIVALRY', title:'Packed Arena Conference Showdown', desc:'Students camped out for three days. The building is shaking.', choices:[
+        { label:'Call iso for the buzzer-beater', sub:'SHO +3 · High Risk', stat:'shooting', gain:3, hype:14, fat:14, risk:0.33 },
+        { label:'Force turnovers full-court', sub:'DEF +3 · HYPE +8', stat:'defense', gain:3, hype:8, fat:15, risk:0.25 },
+        { label:'Work the pick-and-roll', sub:'PLY +2 · Safe', stat:'playmaking', gain:2, trust:8, fat:10, risk:0.14 }
+      ]},
+      { id:'col_exam', tag:'ACADEMICS', title:'Eligibility Check Before March', desc:'A lingering lab paper needs to be submitted before tournament travel.', choices:[
+        { label:'Finish it early with tutor', sub:'GPA +0.4 · Safe', gpa:0.4, fat:8, risk:0.08 },
+        { label:'Power through on the plane', sub:'GPA +0.2 · PLY +1', gpa:0.2, stat:'playmaking', gain:1, fat:12, risk:0.16 },
+        { label:'Ignore it for extra film', sub:'PLY +3 · GPA -0.4', stat:'playmaking', gain:3, gpa:-0.4, risk:0.26 }
+      ]},
+      { id:'col_press', tag:'PRESSER', title:'Draft Buzz Press Conference', desc:'Reporters ask whether you are ready to jump to the NBA Draft.', choices:[
+        { label:'"I belong at the top of the lottery."', sub:'HYPE +12 · Risky', hype:12, rivalry:true, risk:0.26 },
+        { label:'"Focused on winning a banner first."', sub:'TRUST +12 · NIL +$35K', trust:12, cash:35000, risk:0.08 },
+        { label:'"Working on every weakness."', sub:'FIN +2 · Calm', stat:'finishing', gain:2, hype:4, risk:0.14 }
+      ]}
+    ];
+
+    var NBA_EVENTS = [
+      { id:'nba_open', tag:'OPENING NIGHT', title:'National TV Season Tip-Off', desc:'The new campaign begins under bright arena lights.', choices:[
+        { label:'Attack aggressively early', sub:'FIN +2 · HYPE +8', stat:'finishing', gain:2, hype:8, fat:12, risk:0.24 },
+        { label:'Set the tone defensively', sub:'DEF +2 · TRUST +8', stat:'defense', gain:2, trust:8, fat:12, risk:0.20 },
+        { label:'Orchestrate the half-court', sub:'PLY +2 · Safe', stat:'playmaking', gain:2, trust:6, fat:9, risk:0.15 }
+      ]},
+      { id:'nba_road', tag:'ROAD TRIP', title:'Brutal 5-Game West Coast Swing', desc:'Back-to-back flights test your legs and focus.', choices:[
+        { label:'Push through heavy minutes', sub:'ATH +2 · FAT +16', stat:'athleticism', gain:2, fat:16, risk:0.28 },
+        { label:'Rely on pull-up jumpers', sub:'SHO +2 · FAT +10', stat:'shooting', gain:2, fat:10, risk:0.20 },
+        { label:'Play smart team minutes', sub:'TRUST +8 · FAT +6', trust:8, fat:6, risk:0.12 }
+      ]},
+      { id:'nba_allstar', tag:'MID-SEASON', title:'All-Star Break Announcement', desc:'League voting closes as the spotlight turns to All-Star Weekend.', choices:[
+        { label:'Lobby fans with viral clips', sub:'HYPE +10 · Endorse +$300K', hype:10, cash:300000, risk:0.15 },
+        { label:'Stay locked in on film', sub:'PLY +2 · TRUST +8', stat:'playmaking', gain:2, trust:8, risk:0.12 },
+        { label:'Treat it as a recovery week', sub:'FAT -20%', fat:-20, risk:0.08 }
+      ]},
+      { id:'nba_load', tag:'HEALTH', title:'Ankle Soreness & Load Management', desc:'Medical staff recommends sitting out a tough stretch, risking the 65-game award rule.', choices:[
+        { label:'Tape it up & play through', sub:'Keep GP · FAT +18 · Risk', stat:'finishing', gain:2, fat:18, risk:0.35 },
+        { label:'Rest for 2 weeks (-14 GP)', sub:'FAT -35% · Award Risk', fat:-35, risk:0.06 },
+        { label:'Minutes restriction', sub:'Safe · DEF +1', stat:'defense', gain:1, fat:-5, risk:0.16 }
+      ]},
+      { id:'nba_deadline', tag:'TRADE DEADLINE', title:'Deadline Rumors Swirl', desc:'Front offices are burning up the phones before 3 PM ET.', choices:[
+        { label:'Drop a statement 35-point game', sub:'SHO +3 · High Risk', stat:'shooting', gain:3, hype:10, fat:14, risk:0.30 },
+        { label:'Reassure the locker room', sub:'TRUST +12 · Safe', trust:12, fat:6, risk:0.10 },
+        { label:'Host a sponsor charity event', sub:'+$450K · HYPE +6', cash:450000, hype:6, risk:0.08 }
+      ]},
+      { id:'nba_seed', tag:'STRETCH RUN', title:'Crucial Playoff Seeding Clash', desc:'One win separates home-court advantage from the Play-In.', choices:[
+        { label:'Demand the ball in crunch time', sub:'SHO +2 · HYPE +10', stat:'shooting', gain:2, hype:10, fat:14, risk:0.28 },
+        { label:'Lock up their franchise star', sub:'DEF +3 · High Risk', stat:'defense', gain:3, trust:10, fat:14, risk:0.26 },
+        { label:'Trust the extra pass', sub:'PLY +2 · Safe', stat:'playmaking', gain:2, trust:8, fat:9, risk:0.14 }
+      ]}
+    ];
+
+    var BRANCH_EVENTS = {
+      gpa: { id:'br_gpa', tag:'WARNING', title:'Academic Eligibility Warning', desc:'Coaches say you must raise your GPA or risk sitting out.', choices:[
+        { label:'Commit to daily tutoring', sub:'GPA +0.5 · FAT +8', gpa:0.5, fat:8, risk:0.08 },
+        { label:'Study on the team bus', sub:'GPA +0.3', gpa:0.3, risk:0.14 }
+      ]},
+      fatigue: { id:'br_fat', tag:'FATIGUE ALERT', title:'Heavy Legs Entering Crunch Time', desc:'Your body is running on fumes. Time to manage wear and tear.', choices:[
+        { label:'Full rehab & rest (-12 GP)', sub:'FAT -40%', fat:-40, risk:0.06 },
+        { label:'Ice bath & push forward', sub:'FAT -15% · DEF +1', fat:-15, stat:'defense', gain:1, risk:0.22 }
+      ]},
+      rivalry: { id:'br_riv', tag:'RIVALRY', title:'Grudge Match Showdown', desc:'Your quotes went viral. The opposing star is hunting you every trip.', choices:[
+        { label:'Answer bucket for bucket', sub:'SHO +3 · High Risk', stat:'shooting', gain:3, hype:14, fat:14, risk:0.34 },
+        { label:'Bait him into bad shots', sub:'DEF +3 · Safe', stat:'defense', gain:3, trust:10, fat:10, risk:0.18 }
+      ]}
+    };
+
+    // ==================== STATE ====================
+    var creation = {
+      presetId: 0,
+      pos: 'PG',
+      archIdx: 0,
+      hsTab: 'nat',
+      school: HS_NATIONAL_TOP10[0]
+    };
+    var state = null;
+    var activePage = 'career';
+    var resTimer = null;
+    var resDoneCb = null;
+    var currentModalData = null;
+
+    function calcOVR(st) {
+      return clamp(Math.round((st.shooting * 0.24) + (st.finishing * 0.20) + (st.playmaking * 0.20) + (st.defense * 0.20) + (st.athleticism * 0.16)), 40, 99);
+    }
+
+    function getMockPick(s) {
+      var score = s.ovr + (s.hype * 0.12) + (s.phase === 'COLLEGE' && s.college ? (s.college.prestige - 80) * 0.2 : 0);
+      if (score >= 93) return 1;
+      if (score >= 89) return 2 + Math.floor(Math.random() * 2);
+      if (score >= 85) return 4 + Math.floor(Math.random() * 5);
+      if (score >= 80) return 9 + Math.floor(Math.random() * 8);
+      if (score >= 75) return 17 + Math.floor(Math.random() * 14);
+      if (score >= 70) return 31 + Math.floor(Math.random() * 18);
+      return 49 + Math.floor(Math.random() * 12);
+    }
+
+    function rookieScale(pick) {
+      if (pick === 1) return { sal:12500000, yrs:4, end:4500000, bonus:2500000, label:'1st Round #1 Overall (4-Yr Rookie Scale)' };
+      if (pick <= 5) return { sal:9500000, yrs:4, end:3000000, bonus:1500000, label:'1st Round Lottery (4-Yr Rookie Scale)' };
+      if (pick <= 14) return { sal:5800000, yrs:4, end:1500000, bonus:750000, label:'1st Round Lottery (4-Yr Rookie Scale)' };
+      if (pick <= 30) return { sal:3100000, yrs:4, end:600000, bonus:300000, label:'1st Round Guaranteed (4-Yr Scale)' };
+      if (pick <= 45) return { sal:1900000, yrs:3, end:250000, bonus:120000, label:'2nd Round Guaranteed Deal' };
+      return { sal:580000, yrs:2, end:75000, bonus:25000, label:'2nd Round Two-Way Contract' };
+    }
+
+    // Global avatar preset selector so inline onclick AND event delegation both work reliably
+    window.selectAvatarPreset = function (id) {
+      creation.presetId = Number(id) || 0;
+      renderAvatarGallery();
+      updateCreationPreview();
+    };
+
+    // ==================== CREATION WIZARD RENDER ====================
+    function updateCreationPreview() {
+      var nameEl = document.getElementById('player-name');
+      var jerEl = document.getElementById('player-jersey');
+      var nm = (nameEl && nameEl.value ? nameEl.value.trim() : '') || 'Jalen Carter';
+      var jer = (jerEl && jerEl.value ? jerEl.value.trim() : '') || '7';
+      var p = AVATAR_PRESETS[creation.presetId] || AVATAR_PRESETS[0];
+      document.getElementById('preview-name').textContent = nm;
+      document.getElementById('preview-meta').textContent = 'Jersey #' + jer + ' · Preset #' + (creation.presetId + 1) + ' · Class of 2027';
+      document.getElementById('preset-label').textContent = 'Preset #' + (creation.presetId + 1);
+      document.getElementById('preview-avatar').innerHTML = renderAvatarSVG(p, jer, 62);
+    }
+
+    function renderJerseyChips() {
+      var jer = (document.getElementById('player-jersey').value || '').trim();
+      document.getElementById('jersey-chips').innerHTML = JERSEY_CHIPS.map(function (num) {
+        var active = jer === num;
+        return '<button type="button" data-jersey="' + num + '" class="px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer '
+          + (active ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-400') + '">' + num + '</button>';
+      }).join('');
+    }
+
+    function renderAvatarGallery() {
+      var jer = (document.getElementById('player-jersey').value || '').trim() || '7';
+      document.getElementById('avatar-gallery').innerHTML = AVATAR_PRESETS.map(function (p) {
+        var active = creation.presetId === p.id;
+        return '<button type="button" data-preset-id="' + p.id + '" onclick="window.selectAvatarPreset(' + p.id + ')" '
+          + 'class="avatar-preset-btn p-1.5 rounded-2xl border-2 flex flex-col items-center justify-center cursor-pointer transition-all '
+          + (active ? 'bg-amber-500/20 border-amber-400 ring-2 ring-amber-400/50 scale-[1.03]' : 'bg-slate-900 border-slate-800 hover:border-slate-600') + '">'
+          + renderAvatarSVG(p, jer, 52)
+          + '<span class="text-[9px] font-black mt-1 ' + (active ? 'text-amber-300' : 'text-slate-400') + '" style="pointer-events:none">#' + (p.id + 1) + '</span>'
+          + '</button>';
+      }).join('');
+    }
+
+    function renderPosAndArch() {
+      document.getElementById('pos-tabs').innerHTML = POSITIONS.map(function (pos) {
+        var active = creation.pos === pos;
+        return '<button type="button" data-pos="' + pos + '" class="py-2 rounded-xl text-xs font-black cursor-pointer '
+          + (active ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-slate-300 border border-slate-700') + '">' + pos + '</button>';
+      }).join('');
+      var list = ARCHETYPES[creation.pos];
+      document.getElementById('arch-list').innerHTML = list.map(function (a, i) {
+        var active = creation.archIdx === i;
+        return '<button type="button" data-arch-idx="' + i + '" class="choice-btn p-3 rounded-2xl border-2 cursor-pointer '
+          + (active ? 'bg-amber-500/15 border-amber-400' : 'bg-slate-900 border-slate-800 hover:border-slate-600') + '">'
+          + '<div class="flex items-center justify-between"><span class="text-sm font-black text-white">' + a.name + '</span>'
+          + '<span class="text-[10px] font-bold text-amber-300">Comp: ' + a.comp + '</span></div>'
+          + '<div class="text-[11px] text-slate-400 mt-0.5">' + a.desc + '</div></button>';
+      }).join('');
+    }
+
+    function renderHSList() {
+      var arr = creation.hsTab === 'nat' ? HS_NATIONAL_TOP10 : HS_STATE_HUBS;
+      document.getElementById('tab-hs-nat').className = 'flex-1 py-2 rounded-xl text-xs font-black cursor-pointer ' + (creation.hsTab === 'nat' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700');
+      document.getElementById('tab-hs-state').className = 'flex-1 py-2 rounded-xl text-xs font-black cursor-pointer ' + (creation.hsTab === 'state' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700');
+      document.getElementById('hs-list').innerHTML = arr.map(function (s, i) {
+        var active = creation.school && creation.school.name === s.name;
+        return '<button type="button" data-hs-idx="' + i + '" class="choice-btn p-3 rounded-2xl border flex items-center justify-between cursor-pointer '
+          + (active ? 'bg-amber-500/15 border-amber-400' : 'bg-slate-900 border-slate-800 hover:border-slate-600') + '">'
+          + '<div><div class="text-xs font-black text-white">' + s.name + '</div><div class="text-[10px] text-slate-400">' + s.tier + '</div></div>'
+          + '<span class="text-[10px] font-black text-emerald-300">HYPE +' + s.hype + '</span></button>';
+      }).join('');
+    }
+
+    function showWizardStep(n) {
+      [1, 2, 3].forEach(function (i) {
+        document.getElementById('step-' + i).classList.toggle('hidden', i !== n);
+        document.getElementById('step-ind-' + i).className = 'py-1.5 rounded-xl ' + (i === n ? 'bg-amber-500 text-slate-950' : (i < n ? 'bg-emerald-500/25 text-emerald-300' : 'bg-slate-800 text-slate-400'));
+      });
+    }
+
+    // ==================== GAME INIT ====================
+    function startCareer() {
+      var nameVal = (document.getElementById('player-name').value || '').trim() || 'Jalen Carter';
+      var jerVal = (document.getElementById('player-jersey').value || '').trim() || '7';
+      var preset = AVATAR_PRESETS[creation.presetId] || AVATAR_PRESETS[0];
+      var arch = ARCHETYPES[creation.pos][creation.archIdx] || ARCHETYPES[creation.pos][0];
+      var stats = {
+        shooting: 58 + (arch.bonus.shooting || 0),
+        finishing: 58 + (arch.bonus.finishing || 0),
+        playmaking: 58 + (arch.bonus.playmaking || 0),
+        defense: 58 + (arch.bonus.defense || 0),
+        athleticism: 60 + (arch.bonus.athleticism || 0)
+      };
+      var trophies = {};
+      TROPHY_DEFS.forEach(function (t) { trophies[t.key] = 0; });
+
+      state = {
+        name: nameVal, jersey: jerVal, preset: preset, pos: creation.pos,
+        archName: arch.name, proComp: arch.comp,
+        hsName: creation.school.name, college: null,
+        nbaTeamObj: null, nbaTeam: '',
+        phase: 'HS', age: 17, nbaYear: 0, collegeYear: 1,
+        cash: 0, totalEarnings: 0, salary: 0, endorsementAnnual: 0, contractYears: 0,
+        careerPts: 0, careerReb: 0, careerAst: 0, careerGames: 0,
+        seasonGames: 82, seasonStartOvr: calcOVR(stats), seasonAwards: [],
+        seasonRecord: '', seasonSumTitle: '', seasonSumStats: { ppg:0, rpg:0, apg:0 },
+        seasonSumRecap: '', seasonSumBtn: '', seasonSumNext: '',
+        leagueHistory: [], teamsPlayed: [], leagueNews: '',
+        hype: clamp(14 + (creation.school.hype || 10), 5, 100),
+        trust: 50, fatigue: 12, gpa: 3.4,
+        stats: stats, ovr: calcOVR(stats), lastYearOvr: calcOVR(stats),
+        seenIds: {}, queue: [], eventIdx: 0, rivalryPending: false,
+        careerView: 'EVENT', mockHistory: [{ label:'HS Jr', pick: getMockPick({ ovr: calcOVR(stats), hype: 24, phase:'HS' }) }],
+        trophies: trophies, leagueRoster: seedRealNBARoster(),
+        playoffStage: 0, playoffWonAll: false, playoffStats: null, playoffLog: [],
+        shopWindow: null, offseasonShopUsed: false, shopStock: [], shopRerolled: false,
+        pendingOffers: [], pendingFA: [], pendingTrades: [], tradeRequested: false, awardsData: [],
+        draftPick: 0, draftTeam: null, lotteryTop4: [],
+        workoutTeams: [], workoutBoostTeam: null, combineResults: []
+      };
+
+      prepareQueue('HS', 4);
+      document.getElementById('creation-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('bottom-nav').classList.remove('hidden');
+      switchPage('career');
+      renderHUD();
+    }
+
+    function prepareQueue(phase, count) {
+      var pool = phase === 'HS' ? HS_EVENTS : (phase === 'COLLEGE' ? COL_EVENTS : NBA_EVENTS);
+      var fresh = pool.filter(function (e) { return !state.seenIds[e.id]; });
+      if (fresh.length < count) {
+        pool.forEach(function (e) { delete state.seenIds[e.id]; });
+        fresh = pool.slice();
+      }
+      var picked = [];
+      if (phase === 'NBA') {
+        var asEv = NBA_EVENTS.find(function (e) { return e.id === 'nba_allstar'; });
+        var others = shuffle(fresh.filter(function (e) { return e.id !== 'nba_allstar'; })).slice(0, Math.max(1, count - 1));
+        var mid = Math.floor(others.length / 2);
+        picked = others.slice(0, mid).concat([asEv], others.slice(mid));
+      } else {
+        picked = shuffle(fresh).slice(0, count);
+      }
+      picked.forEach(function (e) { state.seenIds[e.id] = true; });
+      state.queue = picked;
+      state.eventIdx = 0;
+      state.seasonGames = 82;
+      state.seasonStartOvr = state.ovr;
+      state.seasonAwards = [];
+      state.careerView = 'EVENT';
+    }
+
+    // ==================== NAVIGATION & HUD ====================
+    function switchPage(page) {
+      activePage = page;
+      ['career','scouting','shop','trophies','contract'].forEach(function (p) {
+        document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
+      });
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        var isAct = btn.dataset.nav === page;
+        btn.classList.toggle('text-amber-400', isAct);
+        btn.classList.toggle('text-slate-400', !isAct);
+      });
+      if (page === 'career') renderCareer();
+      else if (page === 'scouting') renderScouting();
+      else if (page === 'shop') renderShop();
+      else if (page === 'trophies') renderTrophies();
+      else if (page === 'contract') renderContract();
+    }
+
+    function renderHUD() {
+      var teamLabel = state.phase === 'NBA' ? state.nbaTeam : (state.phase === 'COLLEGE' && state.college ? state.college.name : state.hsName);
+      var stageBadge = state.phase === 'NBA' ? ('NBA Yr ' + state.nbaYear) : (state.phase === 'COLLEGE' ? 'NCAA D1' : ('HS · Age ' + state.age));
+      document.getElementById('hud').innerHTML = '<div class="w-11 h-11 shrink-0 rounded-xl overflow-hidden border border-amber-400/50">' + renderAvatarSVG(state.preset, state.jersey, 44) + '</div>'
+        + '<div class="min-w-0 flex-1">'
+        + '<div class="flex items-center gap-1.5"><span class="text-xs font-black text-white truncate">' + state.name + '</span><span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500/20 text-amber-300">' + state.pos + '</span></div>'
+        + '<div class="text-[10px] text-slate-400 truncate">' + stageBadge + ' · ' + teamLabel + '</div></div>'
+        + '<div class="text-right shrink-0">'
+        + '<div class="text-sm font-black text-amber-300 leading-none">' + state.ovr + ' OVR</div>'
+        + '<div class="text-[10px] font-black text-emerald-300 mt-0.5">' + fmtCash(state.cash) + '</div></div>';
+    }
+
+    // ==================== TENSION RESULT MODAL ====================
+    function openResultModal(tier, badgeCls, lines, chips, onDone, isRough) {
+      resDoneCb = onDone;
+      currentModalData = { tier: tier, badgeCls: badgeCls, lines: lines, chips: chips, isRough: isRough };
+      var modal = document.getElementById('result-modal');
+      var badge = document.getElementById('res-tier');
+      var pctEl = document.getElementById('res-pct');
+      var bar = document.getElementById('res-bar');
+      var linesEl = document.getElementById('res-lines');
+      var chipsEl = document.getElementById('res-chips');
+      var skipBtn = document.getElementById('res-skip-btn');
+
+      badge.textContent = 'SIMULATING';
+      badge.className = 'px-3 py-1 rounded-full text-[10px] font-black border bg-slate-800 text-slate-300 border-slate-600';
+      pctEl.textContent = '1%'; bar.style.width = '1%';
+      linesEl.innerHTML = ''; chipsEl.innerHTML = '';
+      skipBtn.textContent = 'Skip (Space)';
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+
+      var pct = 1;
+      var shown = 0;
+      clearInterval(resTimer);
+      resTimer = setInterval(function () {
+        pct = Math.min(100, pct + (pct < 70 ? 5 : 4));
+        pctEl.textContent = pct + '%';
+        bar.style.width = pct + '%';
+        if (pct >= 25 && shown === 0) { shown = 1; linesEl.innerHTML += '<div class="tension-line">' + lines[0] + '</div>'; }
+        if (pct >= 60 && shown === 1) { shown = 2; linesEl.innerHTML += '<div class="tension-line">' + lines[1] + '</div>'; }
+        if (pct >= 100) {
+          revealFinalModal();
+        }
+      }, 45);
+    }
+
+    function revealFinalModal() {
+      if (resTimer) {
+        clearInterval(resTimer);
+        resTimer = null;
+      }
+      if (!currentModalData) return;
+      var d = currentModalData;
+      var badge = document.getElementById('res-tier');
+      var pctEl = document.getElementById('res-pct');
+      var bar = document.getElementById('res-bar');
+      var linesEl = document.getElementById('res-lines');
+      var chipsEl = document.getElementById('res-chips');
+      var skipBtn = document.getElementById('res-skip-btn');
+
+      pctEl.textContent = '100%';
+      bar.style.width = '100%';
+      badge.textContent = d.tier;
+      badge.className = 'px-3 py-1 rounded-full text-[10px] font-black border ' + d.badgeCls;
+      linesEl.innerHTML = '<div class="tension-line">' + d.lines[0] + '</div>'
+        + '<div class="tension-line">' + d.lines[1] + '</div>'
+        + '<div class="tension-line font-black ' + (d.isRough ? 'text-rose-300' : 'text-amber-300') + '">' + d.lines[2] + '</div>';
+      chipsEl.innerHTML = d.chips.map(function (c) {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-800 border border-slate-600 text-white">' + c + '</span>';
+      }).join('');
+      skipBtn.textContent = 'Continue';
+    }
+
+    function finishResultModal() {
+      if (resTimer) {
+        revealFinalModal();
+        return;
+      }
+      var modal = document.getElementById('result-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      currentModalData = null;
+      if (resDoneCb) { var cb = resDoneCb; resDoneCb = null; cb(); }
+    }
+
+    // ==================== PAGE 1: CAREER ====================
+    function renderCareer() {
+      var el = document.getElementById('page-career');
+      if (state.careerView === 'EVENT') {
+        var ev = state.queue[state.eventIdx];
+        if (!ev) { advanceStage(); return; }
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3.5 pop-in">'
+          + '<div class="flex items-center justify-between">'
+          + '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">' + ev.tag + '</span>'
+          + '<span class="text-[10px] font-bold text-slate-400">Event ' + (state.eventIdx + 1) + ' / ' + state.queue.length + '</span></div>'
+          + '<div><h2 class="text-lg font-black text-white leading-snug">' + ev.title + '</h2>'
+          + '<p class="text-xs text-slate-300 mt-1 leading-relaxed">' + ev.desc + '</p></div>'
+          + '<div class="space-y-2">'
+          + ev.choices.map(function (c, i) {
+              return '<button type="button" data-choice-idx="' + i + '" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer">'
+                + '<div class="text-xs font-black text-white">' + c.label + '</div>'
+                + '<div class="text-[10px] font-bold text-amber-300 mt-0.5">' + c.sub + '</div></button>';
+            }).join('')
+          + '</div>'
+          + '<div class="grid grid-cols-4 gap-1.5 pt-1 text-center text-[10px] font-bold">'
+          + '<div class="p-1.5 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400">HYPE</div><div class="text-amber-300">' + state.hype + '</div></div>'
+          + '<div class="p-1.5 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400">TRUST</div><div class="text-sky-300">' + state.trust + '</div></div>'
+          + '<div class="p-1.5 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400">FAT</div><div class="' + (state.fatigue >= 75 ? 'text-rose-400' : 'text-emerald-300') + '">' + state.fatigue + '%</div></div>'
+          + '<div class="p-1.5 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400">' + (state.phase === 'NBA' ? 'GP' : 'GPA') + '</div><div class="text-white">' + (state.phase === 'NBA' ? state.seasonGames : state.gpa.toFixed(1)) + '</div></div>'
+          + '</div></div>';
+      } else if (state.careerView === 'OFFERS') {
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3 pop-in">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-300">RECRUITING</span>'
+          + '<h2 class="text-xl font-black text-white mt-1">NCAA D1 Scholarship Offers</h2>'
+          + '<p class="text-xs text-slate-400">Pick your college program to continue your road to the draft.</p></div>'
+          + '<div class="space-y-2">'
+          + state.pendingOffers.map(function (col, i) {
+              return '<button type="button" data-col-idx="' + i + '" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-sky-400 cursor-pointer flex items-center justify-between">'
+                + '<div><div class="text-sm font-black text-white">' + col.name + '</div><div class="text-[10px] text-slate-400">' + col.conf + ' Conference</div></div>'
+                + '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-300">Prestige ' + col.prestige + '</span></button>';
+            }).join('')
+          + '</div></div>';
+      } else if (state.careerView === 'DECLARE_CHOICE') {
+        var yrNames = ['','Freshman','Sophomore','Junior','Senior'];
+        var curYrName = yrNames[state.collegeYear] || 'Freshman';
+        var proj = getMockPick(state);
+        var rangeTxt = proj <= 5 ? 'Top-5 Lottery' : (proj <= 14 ? 'Lottery (6-14)' : (proj <= 30 ? 'Late 1st Round' : (proj <= 45 ? 'Early 2nd Round' : 'Late 2nd / Two-Way')));
+        var stayNil = (state.collegeYear === 1 ? 120000 : (state.collegeYear === 2 ? 220000 : 350000));
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3.5 pop-in border border-amber-400/50">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">DRAFT DECISION</span>'
+          + '<h2 class="text-xl font-black grad-text mt-1">Declare or Return to School?</h2>'
+          + '<p class="text-xs text-slate-300">After your <strong>' + curYrName + '</strong> year at ' + state.college.name + '</p></div>'
+          + '<div class="grid grid-cols-2 gap-2 text-center">'
+          + '<div class="p-2.5 rounded-2xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400 font-bold">PROJECTED PICK</div><div class="text-base font-black text-amber-300">#' + proj + '</div><div class="text-[10px] text-slate-300">' + rangeTxt + '</div></div>'
+          + '<div class="p-2.5 rounded-2xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400 font-bold">CURRENT OVR</div><div class="text-base font-black text-white">' + state.ovr + '</div><div class="text-[10px] text-emerald-300">Stay NIL: +' + fmtCash(stayNil) + '</div></div></div>'
+          + '<div class="space-y-2">'
+          + '<button id="btn-declare-draft" type="button" class="choice-btn p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-400/60 hover:border-amber-300 cursor-pointer">'
+          + '<div class="text-sm font-black text-amber-300">Declare for the NBA Draft &rarr;</div>'
+          + '<div class="text-[10px] text-slate-300 mt-0.5">Head to the Chicago Combine, Workouts, Lottery &amp; Draft Night.</div></button>'
+          + '<button id="btn-return-college" type="button" class="choice-btn p-3.5 rounded-2xl bg-slate-900 border border-slate-700 hover:border-sky-400 cursor-pointer">'
+          + '<div class="text-sm font-black text-sky-300">Return for ' + yrNames[state.collegeYear + 1] + ' Year</div>'
+          + '<div class="text-[10px] text-slate-300 mt-0.5">Collect ' + fmtCash(stayNil) + ' NIL bonus &amp; boost your draft stock.</div></button>'
+          + '</div></div>';
+      } else if (state.careerView === 'DRAFT_COMBINE') {
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3.5 pop-in border border-amber-400/40">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">STEP 1/6 · NBA DRAFT COMBINE</span>'
+          + '<h2 class="text-xl font-black grad-text mt-1">Chicago Pre-Draft Showcase</h2>'
+          + '<p class="text-xs text-slate-300">Mock Projection: <strong>#' + getMockPick(state) + ' Overall</strong>. Choose your drill focus.</p></div>'
+          + '<div class="space-y-2">'
+          + '<button type="button" data-comb-idx="0" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer"><div class="text-xs font-black text-white">5-on-5 Live Scrimmage</div><div class="text-[10px] text-amber-300">PLY +2 · HYPE +10 · High Stock Boost</div></button>'
+          + '<button type="button" data-comb-idx="1" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer"><div class="text-xs font-black text-white">Shooting &amp; Lane Agility Drills</div><div class="text-[10px] text-emerald-300">SHO +2 · ATH +1</div></button>'
+          + '<button type="button" data-comb-idx="2" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer"><div class="text-xs font-black text-white">Max Vertical &amp; Team Interviews</div><div class="text-[10px] text-sky-300">TRUST +12 · DEF +1</div></button>'
+          + '</div></div>';
+      } else if (state.careerView === 'DRAFT_WORKOUTS') {
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3.5 pop-in border border-sky-400/40">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-300">STEP 2/6 · PRIVATE WORKOUTS</span>'
+          + '<h2 class="text-xl font-black text-white mt-1">Visit an Interested NBA Team</h2>'
+          + '<p class="text-xs text-slate-300">Pick 1 of 3 teams for a private workout to boost their draft interest.</p></div>'
+          + '<div class="space-y-2">'
+          + state.workoutTeams.map(function (t, i) {
+              return '<button type="button" data-wo-idx="' + i + '" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-sky-400 cursor-pointer flex items-center justify-between">'
+                + '<div><div class="text-sm font-black text-white">' + t.name + '</div><div class="text-[10px] text-slate-400">Private 1-on-1 &amp; Film Session</div></div>'
+                + '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-300">Visit &rarr;</span></button>';
+            }).join('')
+          + '</div></div>';
+      } else if (state.careerView === 'DRAFT_LOTTERY') {
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3.5 pop-in border border-amber-400/50 text-center">'
+          + '<span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">STEP 3/6 · LIVE DRAFT LOTTERY</span>'
+          + '<h2 class="text-xl font-black text-white">Top 4 Lottery Order</h2>'
+          + '<div class="grid grid-cols-2 gap-2 text-left">'
+          + state.lotteryTop4.map(function (t, i) {
+              return '<div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-[10px] font-black text-amber-300">#' + (i + 1) + '</span><div class="text-xs font-black text-white truncate">' + t.name + '</div></div>';
+            }).join('')
+          + '</div>'
+          + '<button id="btn-run-draft" type="button" class="w-full py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 cursor-pointer">Enter the Green Room &rarr;</button></div>';
+      } else if (state.careerView === 'DRAFT_NIGHT') {
+        var sc = rookieScale(state.draftPick);
+        el.innerHTML = '<div class="card rounded-3xl p-5 space-y-3.5 pop-in border border-amber-400/60 text-center">'
+          + '<span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-slate-950">STEP 4/6 · GREEN ROOM DRAFT BOARD</span>'
+          + '<div class="text-xs text-slate-400 font-bold">With the #' + state.draftPick + ' overall pick, the</div>'
+          + '<h2 class="text-2xl font-black grad-text">' + state.draftTeam.name + '</h2>'
+          + '<div class="text-xs text-white font-bold">select ' + state.name + ' (' + state.pos + ')!</div>'
+          + '<div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-left text-xs space-y-1">'
+          + '<div class="flex justify-between"><span class="text-slate-400">Contract</span><span class="font-black text-white">' + sc.label + '</span></div>'
+          + '<div class="flex justify-between"><span class="text-slate-400">Annual Salary</span><span class="font-black text-emerald-300">' + fmtCash(sc.sal) + ' / yr</span></div>'
+          + '<div class="flex justify-between"><span class="text-slate-400">Endorsements</span><span class="font-black text-amber-300">' + fmtCash(sc.end) + ' / yr</span></div>'
+          + '<div class="flex justify-between"><span class="text-slate-400">Signing Bonus</span><span class="font-black text-sky-300">+' + fmtCash(sc.bonus) + '</span></div></div>'
+          + '<button id="btn-to-draft-interview" type="button" class="w-full py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 cursor-pointer">Step Up to Press Interview &rarr;</button></div>';
+      } else if (state.careerView === 'DRAFT_INTERVIEW') {
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3.5 pop-in border border-emerald-400/40">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">STEP 5/6 · DRAFT NIGHT INTERVIEW</span>'
+          + '<h2 class="text-xl font-black text-white mt-1">Post-Selection Press Conference</h2>'
+          + '<p class="text-xs text-slate-300">Reporters ask about your goals for your rookie season with the <strong>' + state.draftTeam.name + '</strong>.</p></div>'
+          + '<div class="space-y-2">'
+          + '<button type="button" data-dint-idx="0" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer"><div class="text-xs font-black text-white">"I am coming for Rookie of the Year."</div><div class="text-[10px] text-amber-300">HYPE +12 · +$150K Sponsor Buzz</div></button>'
+          + '<button type="button" data-dint-idx="1" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-sky-400 cursor-pointer"><div class="text-xs font-black text-white">"Ready to earn every minute from coach."</div><div class="text-[10px] text-sky-300">TRUST +15 · Calm Leader</div></button>'
+          + '<button type="button" data-dint-idx="2" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-emerald-400 cursor-pointer"><div class="text-xs font-black text-white">"Excited to bring a banner to the city!"</div><div class="text-[10px] text-emerald-300">HYPE +8 · TRUST +8 · +$100K</div></button>'
+          + '</div></div>';
+      } else if (state.careerView === 'SUMMER_LEAGUE') {
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3.5 pop-in border border-amber-400/50">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">STEP 6/6 · LAS VEGAS SUMMER LEAGUE</span>'
+          + '<h2 class="text-xl font-black grad-text mt-1">NBA Summer League Debut</h2>'
+          + '<p class="text-xs text-slate-300">Your first taste of NBA pace against other rookies and sophomores.</p></div>'
+          + '<div class="space-y-2">'
+          + '<button type="button" data-sl-idx="0" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer"><div class="text-xs font-black text-white">Hunt Buckets &amp; Show Off Range</div><div class="text-[10px] text-amber-300">SHO +1 · HYPE +8</div></button>'
+          + '<button type="button" data-sl-idx="1" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-sky-400 cursor-pointer"><div class="text-xs font-black text-white">Run the Offense &amp; Diming Teammates</div><div class="text-[10px] text-sky-300">PLY +1 · TRUST +8</div></button>'
+          + '<button type="button" data-sl-idx="2" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-emerald-400 cursor-pointer"><div class="text-xs font-black text-white">Clamp Up &amp; Crash the Boards</div><div class="text-[10px] text-emerald-300">DEF +1 · FIN +1</div></button>'
+          + '</div></div>';
+      } else if (state.careerView === 'ALLSTAR_WEEKEND') {
+        var isYoung = state.nbaYear <= 2;
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3.5 pop-in border border-amber-400/50">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">ALL-STAR WEEKEND</span>'
+          + '<h2 class="text-xl font-black grad-text mt-1">Mid-Season Showcase</h2>'
+          + '<p class="text-xs text-slate-300 mt-0.5">Choose your event. (Pro Shop opens strictly in the Offseason!)</p></div>'
+          + '<div class="space-y-2">'
+          + (isYoung ? '<button type="button" data-asw-idx="0" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer"><div class="text-xs font-black text-white">Rising Stars Challenge (Yr ' + state.nbaYear + ')</div><span class="text-[10px] font-bold text-sky-300">PLY +1 · Hype +10 · +$250K</span></button>' : '')
+          + '<button type="button" data-asw-idx="1" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer"><div class="text-xs font-black text-white">3-Point Contest</div><span class="text-[10px] font-bold text-amber-300">SHO +1 · +$350K Bonus</span></button>'
+          + '<button type="button" data-asw-idx="2" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer"><div class="text-xs font-black text-white">Slam Dunk Contest</div><span class="text-[10px] font-bold text-rose-300">ATH +1 · Hype +14 · +$350K</span></button>'
+          + '<button type="button" data-asw-idx="3" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-emerald-400 cursor-pointer"><div class="text-xs font-black text-white">Rest &amp; Recovery</div><span class="text-[10px] font-bold text-emerald-300">FAT -45% · +2 GP Health</span></button>'
+          + '</div></div>';
+      } else if (state.careerView === 'PLAYOFF_ROUND') {
+        var stages = ['First Round','Conference Semifinals','Conference Finals','NBA Finals'];
+        var stName = stages[state.playoffStage] || 'NBA Finals';
+        var poPrompts = [
+          'Game 6 on the road. You are down 2 with 45 seconds left.',
+          'Tough defensive battle. Your legs are heavy heading into crunch time.',
+          'One win from the Finals. Their franchise star is talking trash.',
+          'Championship point. The entire basketball world is watching every possession.'
+        ];
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3.5 pop-in border border-rose-500/40">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300">NBA PLAYOFFS</span>'
+          + '<h2 class="text-xl font-black text-white mt-1">' + stName + '</h2>'
+          + '<p class="text-xs text-slate-400">' + state.seasonRecord + '</p></div>'
+          + '<p class="text-xs text-slate-200 bg-slate-900/80 p-3 rounded-2xl border border-slate-800 text-center font-semibold">' + poPrompts[state.playoffStage] + '</p>'
+          + (state.playoffLog.length ? '<div class="text-[11px] text-emerald-300 text-center font-bold">' + state.playoffLog.join(' &middot; ') + '</div>' : '')
+          + '<div class="space-y-2">'
+          + '<button type="button" data-po-choice="0" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-amber-400 cursor-pointer"><div class="text-xs font-black text-white">Demand the Clutch Iso</div><div class="text-[10px] font-bold text-amber-300">High Risk · Big Boost if Win</div></button>'
+          + '<button type="button" data-po-choice="1" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-emerald-400 cursor-pointer"><div class="text-xs font-black text-white">Trust the Defensive Scheme &amp; Extra Pass</div><div class="text-[10px] font-bold text-emerald-300">Balanced · Team Synergy</div></button>'
+          + '<button type="button" data-po-choice="2" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-sky-400 cursor-pointer"><div class="text-xs font-black text-white">Attack the Paint &amp; Draw Contact</div><div class="text-[10px] font-bold text-sky-300">Aggressive · FIN +1 on Win</div></button>'
+          + '</div></div>';
+      } else if (state.careerView === 'AWARDS') {
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3 pop-in">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">AWARDS CEREMONY</span>'
+          + '<h2 class="text-xl font-black grad-text mt-1">NBA Year ' + state.nbaYear + ' Honors</h2></div>'
+          + '<div class="space-y-1 max-h-80 overflow-y-auto scrollbar-thin pr-1">'
+          + state.awardsData.map(function (a) {
+              return '<div class="flex items-center justify-between gap-2 p-2 rounded-xl border text-[11px] '
+                + (a.mine ? 'bg-amber-500/15 border-amber-400/50' : 'bg-slate-900 border-slate-800') + '">'
+                + '<span class="font-black ' + (a.mine ? 'text-amber-300' : 'text-slate-400') + '">' + a.label + '</span>'
+                + '<span class="font-bold text-right ' + (a.mine ? 'text-white' : 'text-slate-300') + '">' + a.text + '</span></div>';
+            }).join('')
+          + '</div>'
+          + '<button id="btn-to-offseason" type="button" class="w-full py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 cursor-pointer">View Season Sum-Up &rarr;</button></div>';
+      } else if (state.careerView === 'SEASON_SUMUP') {
+        var deltaOvr = state.ovr - state.seasonStartOvr;
+        var gpBadge = '';
+        if (state.phase === 'NBA') {
+          var elig = state.seasonGames >= 65;
+          gpBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-black ' + (elig ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300') + '">' + state.seasonGames + ' GP (' + (elig ? '65-GP ELIGIBLE' : 'INELIGIBLE') + ')</span>';
+        }
+        var sumAwards = (state.seasonAwards && state.seasonAwards.length)
+          ? state.seasonAwards.map(function (a) { return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40">' + a + '</span>'; }).join('')
+          : '<span class="text-[11px] text-slate-400">No major individual awards this season.</span>';
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3.5 pop-in border border-amber-400/50">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">SEASON SUM-UP</span>'
+          + '<h2 class="text-xl font-black text-white mt-1">' + state.seasonSumTitle + '</h2>'
+          + '<p class="text-[11px] text-slate-400 mt-0.5">' + state.seasonRecord + '</p>'
+          + (gpBadge ? '<div class="mt-1.5">' + gpBadge + '</div>' : '') + '</div>'
+          + '<div class="grid grid-cols-3 gap-2 text-center">'
+          + '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400 font-bold">PPG</div><div class="text-sm font-black text-white">' + state.seasonSumStats.ppg + '</div></div>'
+          + '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400 font-bold">RPG</div><div class="text-sm font-black text-white">' + state.seasonSumStats.rpg + '</div></div>'
+          + '<div class="p-2 rounded-xl bg-slate-900 border border-slate-800"><div class="text-[9px] text-slate-400 font-bold">APG</div><div class="text-sm font-black text-white">' + state.seasonSumStats.apg + '</div></div></div>'
+          + '<div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs"><span class="text-slate-400 font-bold">OVR Progression</span><span class="font-black text-amber-300">' + state.seasonStartOvr + ' &rarr; ' + state.ovr + ' (' + (deltaOvr >= 0 ? '+' : '') + deltaOvr + ')</span></div>'
+          + '<div class="space-y-1"><div class="text-[10px] font-black text-slate-400 uppercase">Awards Won</div><div class="flex flex-wrap gap-1.5">' + sumAwards + '</div></div>'
+          + '<p class="text-xs text-slate-300 leading-relaxed bg-slate-900/70 p-2.5 rounded-xl border border-slate-800">' + state.seasonSumRecap + '</p>'
+          + '<button id="btn-sumup-next" type="button" class="w-full py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 cursor-pointer">' + state.seasonSumBtn + '</button></div>';
+      } else if (state.careerView === 'OFFSEASON') {
+        var needsContract = state.contractYears <= 0;
+        el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3 pop-in">'
+          + '<div class="text-center"><span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">OFFSEASON HUB</span>'
+          + '<h2 class="text-xl font-black text-white mt-1">Prepare for Year ' + (state.nbaYear + 1) + '</h2>'
+          + '<p class="text-xs text-slate-400">' + (needsContract ? '<strong class="text-rose-300">Free Agent: Sign a contract to advance!</strong>' : 'Contract Years Left: ' + state.contractYears) + '</p></div>'
+          + (state.leagueNews ? '<div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] text-slate-300 text-center"><span class="text-amber-300 font-black uppercase mr-1">League News:</span>' + state.leagueNews + '</div>' : '')
+          + '<div class="grid grid-cols-2 gap-2">'
+          + '<button id="btn-off-shop" type="button" class="py-3 rounded-2xl font-black text-xs bg-amber-500/20 text-amber-300 border border-amber-400/40 cursor-pointer">Open Pro Shop (' + (state.offseasonShopUsed ? '1/1 Used' : 'Open') + ')</button>'
+          + '<button id="btn-off-contract" type="button" class="py-3 rounded-2xl font-black text-xs bg-sky-500/20 text-sky-300 border border-sky-400/40 cursor-pointer">Contract / FA</button></div>'
+          + '<button id="btn-next-season" type="button" class="w-full py-3 rounded-2xl font-black text-sm ' + (needsContract ? 'bg-slate-700 text-slate-400' : 'bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950') + ' cursor-pointer">Start NBA Year ' + (state.nbaYear + 1) + ' &rarr;</button>'
+          + '<button id="btn-retire" type="button" class="w-full py-2.5 rounded-2xl font-black text-xs bg-slate-900 text-rose-300 border border-rose-500/40 cursor-pointer">Retire &amp; View Career Legacy</button></div>';
+      } else if (state.careerView === 'RETIRED') {
+        var gp = Math.max(1, state.careerGames);
+        var ppg = (state.careerPts / gp).toFixed(1), rpg = (state.careerReb / gp).toFixed(1), apg = (state.careerAst / gp).toFixed(1);
+        var hofScore = clamp(Math.round(state.trophies.rings * 18 + state.trophies.mvps * 22 + state.trophies.allNba1 * 10 + state.trophies.dpoys * 12 + (state.careerPts / 1000) * 1.4), 5, 100);
+        var jerseyRet = (state.trophies.rings >= 1 || state.trophies.mvps >= 1 || state.careerPts >= 15000);
+        var leg = NBA_LEGENDS.find(function (l) { return l.pos.indexOf(state.pos) !== -1; }) || NBA_LEGENDS[0];
+        el.innerHTML = '<div class="card rounded-3xl p-5 space-y-4 pop-in border border-amber-400/60 text-center">'
+          + '<span class="px-3 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-slate-950">CAREER RETIREMENT</span>'
+          + '<h2 class="text-2xl font-black grad-text">' + state.name + '</h2>'
+          + '<p class="text-xs text-slate-400">' + state.nbaYear + ' NBA Seasons · ' + state.teamsPlayed.join(', ') + '</p>'
+          + '<div class="grid grid-cols-3 gap-2">'
+          + '<div class="p-2 rounded-xl bg-slate-900"><div class="text-[9px] text-slate-400">PPG</div><div class="text-base font-black text-white">' + ppg + '</div></div>'
+          + '<div class="p-2 rounded-xl bg-slate-900"><div class="text-[9px] text-slate-400">RPG</div><div class="text-base font-black text-white">' + rpg + '</div></div>'
+          + '<div class="p-2 rounded-xl bg-slate-900"><div class="text-[9px] text-slate-400">APG</div><div class="text-base font-black text-white">' + apg + '</div></div></div>'
+          + '<div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-left text-xs space-y-1.5">'
+          + '<div class="flex justify-between"><span class="text-slate-400">Rings / MVPs</span><span class="font-black text-amber-300">' + state.trophies.rings + ' Rings · ' + state.trophies.mvps + ' MVPs</span></div>'
+          + '<div class="flex justify-between"><span class="text-slate-400">Career Earnings</span><span class="font-black text-emerald-300">' + fmtCash(state.totalEarnings) + '</span></div>'
+          + '<div class="flex justify-between"><span class="text-slate-400">Hall of Fame Odds</span><span class="font-black text-white">' + hofScore + '% ' + (hofScore >= 80 ? '(1st Ballot Lock)' : (hofScore >= 50 ? '(Strong Case)' : '(Hall of Very Good)')) + '</span></div>'
+          + '<div class="flex justify-between"><span class="text-slate-400">Jersey Retired</span><span class="font-black ' + (jerseyRet ? 'text-emerald-300' : 'text-slate-400') + '">' + (jerseyRet ? 'YES — #' + state.jersey + ' to the rafters' : 'Not Retired') + '</span></div></div>'
+          + '<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-left">'
+          + '<div class="text-[10px] font-black text-amber-300 uppercase">Career Legend Comp</div>'
+          + '<div class="text-sm font-black text-white mt-0.5">' + leg.name + '</div>'
+          + '<div class="text-[11px] text-slate-300 mt-0.5">' + leg.comp + '</div></div>'
+          + '<button id="btn-new-career" type="button" class="w-full py-3 rounded-2xl font-black text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 cursor-pointer">Start New Career</button></div>';
+      }
+    }
+
+    // ==================== PAGE 2: SCOUTING ====================
+    function renderScouting() {
+      var st = state.stats;
+      function barRow(lbl, val, col) {
+        return '<div><div class="flex justify-between text-[11px] font-bold mb-0.5"><span class="text-slate-300">' + lbl + '</span><span class="text-white">' + val + '</span></div>'
+          + '<div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ' + col + '" style="width:' + clamp(val, 0, 99) + '%"></div></div></div>';
+      }
+      document.getElementById('page-scouting').innerHTML = '<div class="card rounded-3xl p-4 space-y-4">'
+        + '<div class="flex items-center justify-between"><div><h2 class="text-base font-black text-white">Scouting Report</h2><p class="text-[10px] text-slate-400">' + state.archName + ' · Comp: ' + state.proComp + '</p></div>'
+        + '<span class="px-3 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300">' + state.ovr + ' OVR</span></div>'
+        + '<div class="space-y-2.5">'
+        + barRow('Shooting', st.shooting, 'bg-amber-400')
+        + barRow('Finishing', st.finishing, 'bg-orange-500')
+        + barRow('Playmaking', st.playmaking, 'bg-sky-400')
+        + barRow('Defense', st.defense, 'bg-emerald-400')
+        + barRow('Athleticism', st.athleticism, 'bg-rose-400')
+        + '</div>'
+        + '<div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1.5">'
+        + '<div class="text-[10px] font-black text-slate-400 uppercase">Draft Stock History</div>'
+        + '<div class="flex flex-wrap gap-1.5">'
+        + state.mockHistory.map(function (m) {
+            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-800 text-amber-300">' + m.label + ': #' + m.pick + '</span>';
+          }).join('')
+        + '</div></div></div>';
+    }
+
+    // ==================== PAGE 3: SHOP (OFFSEASON-ONLY 1/1) ====================
+    function isShopOpen() {
+      return state && state.phase === 'NBA' && state.shopWindow === 'OFFSEASON' && !state.offseasonShopUsed;
+    }
+
+    function rollShopStock() {
+      var stock = [];
+      [1, 2, 3, 4].forEach(function (t) {
+        var items = shuffle(SHOP_ITEMS.filter(function (i) { return i.tier === t; }));
+        var count = Math.random() < 0.5 ? 1 : 2;
+        items.slice(0, count).forEach(function (it) {
+          stock.push({ item: it, limited: Math.random() < 0.16 });
+        });
+      });
+      state.shopStock = stock;
+    }
+
+    function renderShop() {
+      var el = document.getElementById('page-shop');
+      if (!isShopOpen()) {
+        el.innerHTML = '<div class="card rounded-3xl p-6 text-center space-y-3">'
+          + '<div class="w-24 h-12 mx-auto rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 font-black text-xs">' + (state.offseasonShopUsed ? 'CLOSED 1/1' : 'CLOSED') + '</div>'
+          + '<h2 class="text-lg font-black text-white">Pro Shop is Closed</h2>'
+          + '<p class="text-xs text-slate-400">Opens strictly <strong>1x during the Offseason</strong> (1 purchase max per year).</p>'
+          + '<div class="text-xs font-black text-emerald-300">Balance: ' + fmtCash(state.cash) + '</div></div>';
+        return;
+      }
+      if (!state.shopStock.length) rollShopStock();
+      var tierLabels = { 1:'BASIC', 2:'PRO', 3:'ELITE', 4:'LEGACY' };
+      el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3">'
+        + '<div class="flex items-center justify-between gap-2">'
+        + '<div><h2 class="text-base font-black text-white">Offseason Pro Shop</h2><p class="text-[10px] text-amber-300 font-bold">1/1 Purchase Allowed · Locks after buying</p></div>'
+        + '<button id="btn-shop-reroll" type="button" class="px-2.5 py-1.5 rounded-xl text-[10px] font-black ' + (state.shopRerolled ? 'bg-slate-800 text-slate-500' : 'bg-sky-500/20 text-sky-300 border border-sky-400/40 cursor-pointer') + '">' + (state.shopRerolled ? 'Rerolled' : 'Re-roll') + '</button></div>'
+        + '<div class="text-xs font-black text-emerald-300">Balance: ' + fmtCash(state.cash) + '</div>'
+        + '<div class="space-y-2">'
+        + state.shopStock.map(function (entry, i) {
+            var it = entry.item;
+            var canBuy = state.cash >= it.cost;
+            return '<div class="p-3 rounded-2xl bg-slate-900 border ' + (entry.limited ? 'border-amber-400/60' : 'border-slate-800') + ' flex items-center justify-between gap-2">'
+              + '<div class="min-w-0 flex-1">'
+              + '<div class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-slate-800 text-slate-300">' + tierLabels[it.tier] + '</span>'
+              + (entry.limited ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-500 text-slate-950">LIMITED +1</span>' : '') + '</div>'
+              + '<div class="text-xs font-black text-white mt-0.5 truncate">' + it.name + '</div>'
+              + '<div class="text-[10px] text-slate-400">' + it.desc + '</div></div>'
+              + '<button type="button" data-buy-idx="' + i + '" class="px-3 py-2 rounded-xl text-[10px] font-black shrink-0 '
+              + (canBuy ? 'bg-amber-500 text-slate-950 cursor-pointer' : 'bg-slate-800 text-slate-500') + '">' + fmtCash(it.cost) + '</button></div>';
+          }).join('')
+        + '</div></div>';
+    }
+
+    // ==================== PAGE 4: TROPHIES ====================
+    function renderTrophies() {
+      var totalT = 0;
+      TROPHY_DEFS.forEach(function (t) { totalT += (state.trophies[t.key] || 0); });
+      var ptsPct = clamp(Math.round((state.careerPts / 30000) * 100), 0, 100);
+      var gpPct = clamp(Math.round((state.careerGames / 1000) * 100), 0, 100);
+      var histRows = state.leagueHistory.length
+        ? state.leagueHistory.slice().reverse().map(function (h) {
+            return '<div class="grid grid-cols-4 gap-1 py-1.5 border-b border-slate-800 text-[10px] items-center">'
+              + '<span class="font-black text-amber-300">Yr ' + h.year + '</span>'
+              + '<span class="font-bold text-white truncate">' + h.champ + '</span>'
+              + '<span class="text-slate-300 truncate">' + h.fmvp + '</span>'
+              + '<span class="text-emerald-300 truncate">' + h.mvp + '</span></div>';
+          }).join('')
+        : '<div class="text-[11px] text-slate-400 text-center py-2">No NBA seasons completed yet.</div>';
+
+      document.getElementById('page-trophies').innerHTML = '<div class="card rounded-3xl p-4 space-y-3">'
+        + '<div class="flex items-center justify-between"><h2 class="text-base font-black text-white">Trophy Case</h2><span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">' + totalT + ' Won</span></div>'
+        + '<div class="grid grid-cols-3 gap-2">'
+        + TROPHY_DEFS.map(function (t) {
+            var count = state.trophies[t.key] || 0;
+            return '<div class="p-2 rounded-2xl border text-center ' + (count > 0 ? 'bg-amber-500/15 border-amber-400/50' : 'bg-slate-900/70 border-slate-800 opacity-50') + '">'
+              + '<div class="text-lg leading-none">' + t.icon + '</div>'
+              + '<div class="text-[9px] font-black text-white mt-1 truncate">' + t.short + '</div>'
+              + '<div class="text-[10px] font-black ' + (count > 0 ? 'text-amber-300' : 'text-slate-500') + '">x' + count + '</div></div>';
+          }).join('')
+        + '</div>'
+        + '<div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">'
+        + '<div class="text-[10px] font-black text-slate-300 uppercase">Career Milestones</div>'
+        + '<div><div class="flex justify-between text-[10px] font-bold mb-0.5"><span class="text-slate-400">Points (' + state.careerPts.toLocaleString() + ' / 30,000)</span><span class="text-amber-300">' + ptsPct + '%</span></div><div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-amber-400" style="width:' + ptsPct + '%"></div></div></div>'
+        + '<div><div class="flex justify-between text-[10px] font-bold mb-0.5"><span class="text-slate-400">Games (' + state.careerGames + ' / 1,000)</span><span class="text-emerald-300">' + gpPct + '%</span></div><div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-400" style="width:' + gpPct + '%"></div></div></div></div>'
+        + '<div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-1.5">'
+        + '<div class="text-[10px] font-black text-slate-300 uppercase">League History Timeline</div>'
+        + '<div class="grid grid-cols-4 gap-1 pb-1 border-b border-slate-700 text-[9px] font-black text-slate-400 uppercase"><span>Year</span><span>Champion</span><span>FMVP</span><span>MVP</span></div>'
+        + '<div class="max-h-40 overflow-y-auto scrollbar-thin">' + histRows + '</div></div></div>';
+    }
+
+    // ==================== PAGE 5: CONTRACT ====================
+    function hasPosConflict(teamName, pos) {
+      return state.leagueRoster.some(function (p) { return p.team === teamName && p.pos === pos && p.ovr >= 88; });
+    }
+
+    function generateTradeOffers() {
+      var available = shuffle(NBA_TEAMS.filter(function (t) { return t.name !== state.nbaTeam; }));
+      var ovr = state.ovr || 75;
+      var yr = state.nbaYear || 1;
+      var isStar = ovr >= 86;
+      var isEarly = yr <= 2 && ovr < 84;
+      var archetypes = [
+        { type:'TITLE CONTENDER', badge:'bg-emerald-500/20 text-emerald-300', wins: isStar ? '54-58 Wins' : '50-54 Wins', role: isStar ? 'Co-Star / Closer' : 'Key Rotation Piece', hypeDelta: 4, trustDelta: -4, endBonus: 150000, baseOdds: isStar ? 82 : (isEarly ? 42 : 60) },
+        { type:'BIG MARKET SPOTLIGHT', badge:'bg-amber-500/20 text-amber-300', wins: '44-49 Wins', role: isStar ? 'Face of the Franchise' : 'Featured Starter', hypeDelta: 12, trustDelta: 0, endBonus: 500000, baseOdds: isStar ? 88 : (isEarly ? 48 : 66) },
+        { type:'YOUNG RISING CORE', badge:'bg-sky-500/20 text-sky-300', wins: '36-43 Wins', role: 'Franchise #1 Option', hypeDelta: 6, trustDelta: 8, endBonus: 100000, baseOdds: isStar ? 92 : (isEarly ? 62 : 78) },
+        { type:'RIVAL / WILDCARD', badge:'bg-rose-500/20 text-rose-300', wins: '40-48 Wins', role: hasPosConflict(available[3].name, state.pos) ? 'Shared Minutes' : 'Primary Scorer', hypeDelta: 10, trustDelta: -8, endBonus: 250000, baseOdds: isStar ? 78 : (isEarly ? 38 : 55) }
+      ];
+      var count = isEarly ? 3 : 4;
+      var offers = [];
+      for (var i = 0; i < count; i++) {
+        var tm = available[i];
+        var arc = archetypes[i];
+        var conflict = hasPosConflict(tm.name, state.pos);
+        var odds = clamp(arc.baseOdds - (conflict ? 12 : 0) + Math.floor(Math.random() * 9 - 4), 25, 96);
+        offers.push({
+          team: tm,
+          type: arc.type,
+          badge: arc.badge,
+          wins: arc.wins,
+          role: conflict ? ('Shared Minutes (Star ' + state.pos + ')') : arc.role,
+          hypeDelta: arc.hypeDelta,
+          trustDelta: arc.trustDelta,
+          endBonus: arc.endBonus,
+          odds: odds
+        });
+      }
+      state.pendingTrades = offers;
+      state.tradeRequested = true;
+    }
+
+    function generateFAOffers() {
+      var base = clamp(Math.round((state.ovr - 62) * 1.6), 4, 52) * 1000000;
+      var otherTeams = shuffle(NBA_TEAMS.filter(function (t) { return t.name !== state.nbaTeam; })).slice(0, 3);
+      function mk(team, yrs, mult, role, clause) {
+        var conf = hasPosConflict(team.name, state.pos);
+        return { team:team, years:yrs, annual:Math.round(base * (conf ? mult * 0.94 : mult)), role: conf ? 'Shared Minutes (Star ' + state.pos + ')' : role, clause:clause };
+      }
+      state.pendingFA = [
+        mk(state.nbaTeamObj || NBA_TEAMS[0], 4, 1.0, 'Franchise Cornerstone', 'No-Trade Clause'),
+        mk(otherTeams[0], 3, 1.06, 'Primary Option', 'Player Option'),
+        mk(otherTeams[1], 2, 0.92, 'Title Contender Core', 'Player Option'),
+        mk(otherTeams[2], 1, 0.85, 'Prove-It Deal', 'Unrestricted FA Next Yr')
+      ];
+    }
+
+    function renderContract() {
+      var el = document.getElementById('page-contract');
+      if (state.phase !== 'NBA') {
+        el.innerHTML = '<div class="card rounded-3xl p-6 text-center space-y-2">'
+          + '<h2 class="text-lg font-black text-white">Pre-Pro Economy</h2>'
+          + '<p class="text-xs text-slate-400">Before the NBA Draft, you earn strictly NIL &amp; Sponsorship bonuses. Pro contracts unlock on Draft Night!</p>'
+          + '<div class="text-sm font-black text-emerald-300">' + fmtCash(state.cash) + ' Saved</div></div>';
+        return;
+      }
+      if (state.contractYears <= 0 && !state.pendingFA.length) generateFAOffers();
+      var faHtml = state.pendingFA.length
+        ? '<div class="space-y-2"><div class="text-[10px] font-black text-amber-300 uppercase">Choose Your Free Agency Contract</div>'
+          + state.pendingFA.map(function (o, i) {
+              return '<button type="button" data-fa-idx="' + i + '" class="choice-btn p-3 rounded-2xl bg-slate-900 border border-slate-700 hover:border-emerald-400 cursor-pointer">'
+                + '<div class="flex justify-between"><span class="text-xs font-black text-white">' + o.team.name + '</span><span class="text-xs font-black text-emerald-300">' + fmtCash(o.annual) + '/yr</span></div>'
+                + '<div class="text-[10px] text-slate-400 mt-0.5">' + o.years + ' yrs · ' + o.role + ' · ' + o.clause + '</div></button>';
+            }).join('') + '</div>'
+        : (state.tradeRequested && state.pendingTrades && state.pendingTrades.length
+            ? '<div class="space-y-2">'
+              + '<div class="flex items-center justify-between"><div class="text-[10px] font-black text-rose-300 uppercase">Trade Destination Offers</div><span class="text-[9px] font-bold text-slate-400">' + state.pendingTrades.length + ' Packages</span></div>'
+              + state.pendingTrades.map(function (tr, i) {
+                  return '<div class="p-3 rounded-2xl bg-slate-900 border border-slate-700 space-y-2">'
+                    + '<div class="flex items-center justify-between gap-2">'
+                    + '<div class="flex items-center gap-2 min-w-0"><span class="w-3 h-3 rounded-full shrink-0" style="background:' + tr.team.col + '"></span>'
+                    + '<span class="text-xs font-black text-white truncate">' + tr.team.name + '</span></div>'
+                    + '<span class="px-2 py-0.5 rounded-full text-[9px] font-black shrink-0 ' + tr.badge + '">' + tr.type + '</span></div>'
+                    + '<div class="grid grid-cols-2 gap-1.5 text-[10px]">'
+                    + '<div class="p-1.5 rounded-lg bg-slate-950/70 border border-slate-800"><span class="text-slate-400">Proj:</span> <span class="font-bold text-white">' + tr.wins + '</span></div>'
+                    + '<div class="p-1.5 rounded-lg bg-slate-950/70 border border-slate-800"><span class="text-slate-400">Odds:</span> <span class="font-black ' + (tr.odds >= 70 ? 'text-emerald-300' : (tr.odds >= 50 ? 'text-amber-300' : 'text-rose-300')) + '">' + tr.odds + '%</span></div>'
+                    + '</div>'
+                    + '<div class="text-[10px] text-slate-300">Role: <strong class="text-white">' + tr.role + '</strong> · Hype <strong class="text-amber-300">' + (tr.hypeDelta >= 0 ? '+' : '') + tr.hypeDelta + '</strong> · Chem <strong class="' + (tr.trustDelta >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + (tr.trustDelta >= 0 ? '+' : '') + tr.trustDelta + '</strong></div>'
+                    + '<button type="button" data-trade-idx="' + i + '" class="w-full py-2 rounded-xl font-black text-[11px] bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 cursor-pointer">Accept / Force Trade</button>'
+                    + '</div>';
+                }).join('')
+              + '<button id="btn-withdraw-trade" type="button" class="w-full py-2.5 rounded-2xl font-black text-xs bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500 cursor-pointer">Withdraw Trade Request (Stay Put)</button>'
+              + '</div>'
+            : '<button id="btn-req-trade" type="button" class="w-full py-3 rounded-2xl font-black text-xs bg-rose-500/20 text-rose-300 border border-rose-500/40 cursor-pointer">Request Trade</button>');
+
+      el.innerHTML = '<div class="card rounded-3xl p-4 space-y-3">'
+        + '<h2 class="text-base font-black text-white">Contract &amp; Free Agency</h2>'
+        + '<div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-xs space-y-1">'
+        + '<div class="flex justify-between"><span class="text-slate-400">Current Team</span><span class="font-black text-white">' + state.nbaTeam + '</span></div>'
+        + '<div class="flex justify-between"><span class="text-slate-400">Salary</span><span class="font-black text-emerald-300">' + fmtCash(state.salary) + ' / yr</span></div>'
+        + '<div class="flex justify-between"><span class="text-slate-400">Endorsements</span><span class="font-black text-amber-300">' + fmtCash(state.endorsementAnnual) + ' / yr</span></div>'
+        + '<div class="flex justify-between"><span class="text-slate-400">Years Remaining</span><span class="font-black text-white">' + state.contractYears + '</span></div></div>'
+        + faHtml + '</div>';
+    }
+
+    // ==================== GAMEPLAY LOGIC ====================
+    function resolveChoice(idx) {
+      var ev = state.queue[state.eventIdx];
+      var c = ev.choices[idx];
+      var roll = Math.random();
+      var risk = c.risk + (state.fatigue >= 80 ? 0.14 : 0);
+      var tier, badgeCls, mult, lines, isRough = false;
+      if (roll < 0.24) { tier='HUGE'; mult=1.75; badgeCls='bg-amber-500/20 text-amber-300 border-amber-400/50'; lines=['Crowd rises to its feet...','Pure precision under pressure!','Instant highlight! Fans go wild!']; }
+      else if (roll < 1 - risk) { tier='GOOD'; mult=0.95; badgeCls='bg-emerald-500/20 text-emerald-300 border-emerald-500/40'; lines=['Reading the floor cleanly...','Solid execution on the play.','Clean result — coaches approve.']; }
+      else if (roll < 1 - risk * 0.45) { tier='STEADY'; mult=0.55; badgeCls='bg-sky-500/20 text-sky-300 border-sky-500/40'; lines=['Tough defensive coverage...','Finding just enough space.','Steady play. Keep grinding.']; }
+      else { tier='ROUGH'; mult=0.25; isRough=true; badgeCls='bg-rose-500/20 text-rose-300 border-rose-500/40'; lines=['Double team closes fast...','Off-balance release misses short.','Rough stretch. Time to regroup.']; }
+
+      var oldOvr = state.ovr;
+      var chips = [];
+      if (c.stat && c.gain) {
+        var g = Math.max(0, Math.round(c.gain * mult));
+        if (tier === 'HUGE') g = Math.max(2, g);
+        else if (tier === 'GOOD') g = Math.max(1, g);
+        if (g > 0) { state.stats[c.stat] = clamp(state.stats[c.stat] + g, 25, 99); chips.push(c.stat.toUpperCase().slice(0,3) + ' +' + g); }
+      }
+      if (c.hype) { var h = Math.round(c.hype * mult); state.hype = clamp(state.hype + h, 0, 100); chips.push('HYPE ' + (h >= 0 ? '+' : '') + h); }
+      if (c.trust) { state.trust = clamp(state.trust + c.trust, 0, 100); chips.push('TRUST ' + (c.trust >= 0 ? '+' : '') + c.trust); }
+      if (c.fat) { state.fatigue = clamp(state.fatigue + c.fat, 0, 100); chips.push('FAT ' + (c.fat >= 0 ? '+' : '') + c.fat + '%'); }
+      if (c.gpa) { state.gpa = clamp(+(state.gpa + c.gpa).toFixed(2), 1.0, 4.0); chips.push('GPA ' + (c.gpa >= 0 ? '+' : '') + c.gpa.toFixed(1)); }
+      if (c.cash) { state.cash += c.cash; state.totalEarnings += c.cash; chips.push('+' + fmtCash(c.cash)); }
+      if (c.rivalry) state.rivalryPending = true;
+      if (state.phase === 'NBA') {
+        if (ev.id === 'nba_load' && idx === 1) { state.seasonGames = Math.max(52, state.seasonGames - 14); chips.push('-14 GP (Rest)'); }
+        else if (isRough && state.fatigue >= 75) { state.seasonGames = Math.max(50, state.seasonGames - 6); chips.push('-6 GP (Injury)'); }
+      }
+      state.ovr = calcOVR(state.stats);
+      if (state.ovr !== oldOvr) chips.push('OVR ' + (state.ovr > oldOvr ? '+' : '') + (state.ovr - oldOvr));
+
+      var isAllStarEv = (state.phase === 'NBA' && ev.id === 'nba_allstar');
+      openResultModal(tier, badgeCls, lines, chips, function () {
+        state.eventIdx += 1;
+        if (isAllStarEv) {
+          state.careerView = 'ALLSTAR_WEEKEND';
+          renderCareer(); renderHUD();
+          return;
+        }
+        if (state.eventIdx < state.queue.length) {
+          if (state.phase !== 'NBA' && state.gpa < 2.4 && state.queue[state.eventIdx].id !== 'br_gpa') state.queue.splice(state.eventIdx, 0, BRANCH_EVENTS.gpa);
+          else if (state.fatigue >= 82 && state.queue[state.eventIdx].id !== 'br_fat') state.queue.splice(state.eventIdx, 0, BRANCH_EVENTS.fatigue);
+          else if (state.rivalryPending) { state.rivalryPending = false; state.queue.splice(state.eventIdx, 0, BRANCH_EVENTS.rivalry); }
+        }
+        if (state.eventIdx >= state.queue.length) advanceStage();
+        else renderCareer();
+        renderHUD();
+      }, isRough);
+    }
+
+    function advanceStage() {
+      if (state.phase === 'HS') {
+        var isJr = state.age < 18;
+        state.seasonSumTitle = (isJr ? 'HS Junior' : 'HS Senior') + ' · Age ' + state.age;
+        state.seasonRecord = state.hsName + ' · ' + (18 + Math.floor(Math.random() * 10)) + '-' + (2 + Math.floor(Math.random() * 6));
+        state.seasonSumStats = { ppg:+(14 + (state.ovr - 62) * 0.7).toFixed(1), rpg:+(state.pos === 'C' || state.pos === 'PF' ? 9.1 : 4.6).toFixed(1), apg:+(state.pos === 'PG' ? 6.8 : 3.1).toFixed(1) };
+        state.seasonAwards = state.ovr >= 76 && !isJr ? ['McDonald’s All-American'] : [];
+        state.seasonSumRecap = isJr ? 'A promising junior campaign put your name on the regional recruiting radar.' : 'You wrapped up high school as D1 programs line up with scholarship offers.';
+        state.seasonSumBtn = isJr ? 'Start HS Senior Season →' : 'View NCAA D1 Offers →';
+        state.seasonSumNext = isJr ? 'HS_SR' : 'OFFERS';
+        state.careerView = 'SEASON_SUMUP';
+      } else if (state.phase === 'COLLEGE') {
+        var yrNames = ['','Freshman','Sophomore','Junior','Senior'];
+        var cYr = state.collegeYear || 1;
+        state.seasonSumTitle = state.college.name + ' · ' + (yrNames[cYr] || 'Freshman');
+        state.seasonRecord = state.college.name + ' · ' + (22 + Math.floor(Math.random() * 9)) + '-' + (4 + Math.floor(Math.random() * 6));
+        state.seasonSumStats = { ppg:+(13 + (state.ovr - 65) * 0.7).toFixed(1), rpg:+(state.pos === 'C' || state.pos === 'PF' ? 8.8 : 4.3).toFixed(1), apg:+(state.pos === 'PG' ? 6.2 : 2.9).toFixed(1) };
+        state.seasonAwards = state.ovr >= 78 ? ['All-American 1st Team'] : [];
+        if (cYr < 4) {
+          state.seasonSumRecap = 'Your ' + (yrNames[cYr] || 'college') + ' season is in the books. Decide whether to declare for the NBA Draft or return for another year!';
+          state.seasonSumBtn = 'Make Draft Decision →';
+          state.seasonSumNext = 'DECLARE_CHOICE';
+        } else {
+          state.seasonSumRecap = 'You completed your Senior year in style and are automatically headed to the NBA Draft!';
+          state.seasonSumBtn = 'Enter NBA Draft Combine →';
+          state.seasonSumNext = 'DRAFT_COMBINE';
+        }
+        state.careerView = 'SEASON_SUMUP';
+      } else {
+        var gp = clamp(state.seasonGames, 48, 82);
+        var ppg = +(10 + (state.ovr - 60) * 0.68 + Math.random() * 2.5).toFixed(1);
+        var rpg = +(state.pos === 'C' || state.pos === 'PF' ? 8.4 : 4.2 + Math.random() * 2).toFixed(1);
+        var apg = +(state.pos === 'PG' ? 7.8 : 3.2 + Math.random() * 2).toFixed(1);
+        state.careerGames += gp;
+        state.careerPts += Math.round(ppg * gp);
+        state.careerReb += Math.round(rpg * gp);
+        state.careerAst += Math.round(apg * gp);
+        state.playoffStats = { ppg:ppg, rpg:rpg, apg:apg };
+        var wins = clamp(Math.round(30 + (state.ovr - 70) * 1.15 + Math.random() * 8), 22, 66);
+        state.seasonRecord = state.nbaTeam + ' · ' + wins + '-' + (82 - wins);
+        state.playoffStage = 0;
+        state.playoffWonAll = false;
+        state.playoffLog = [];
+        state.careerView = 'PLAYOFF_ROUND';
+      }
+      renderCareer(); renderHUD();
+    }
+
+    function generateRookieClass(count) {
+      var list = [];
+      for (var i = 0; i < (count || 8); i++) {
+        var tm = rand(NBA_TEAMS);
+        var ovr = 71 + Math.floor(Math.random() * 10);
+        list.push({
+          name: rand(FIRST_NAMES) + ' ' + rand(LAST_NAMES),
+          team: tm.name, abbr: tm.abbr, pos: rand(POSITIONS),
+          age: 19 + (Math.random() < 0.35 ? 1 : 0),
+          ovr: ovr, sho: ovr - 2 + Math.floor(Math.random() * 5),
+          ply: ovr - 3 + Math.floor(Math.random() * 5),
+          def: ovr - 2 + Math.floor(Math.random() * 5),
+          isRookie: true
+        });
+      }
+      return list;
+    }
+
+    function ageLeagueAndAddRookies() {
+      var retired = [];
+      state.leagueRoster.forEach(function (p) {
+        p.age += 1;
+        p.isRookie = false;
+        if (p.age <= 26) p.ovr = clamp(p.ovr + (Math.random() < 0.6 ? 1 : 0), 68, 97);
+        else if (p.age >= 32) p.ovr = clamp(p.ovr - (Math.random() < 0.65 ? 1 : 0), 65, 97);
+        if (p.age >= 40 && Math.random() < 0.45) retired.push(p.name);
+      });
+      state.leagueRoster = state.leagueRoster.filter(function (p) { return retired.indexOf(p.name) === -1; });
+      state.leagueRoster = state.leagueRoster.concat(generateRookieClass(8));
+      state.leagueNews = retired.length
+        ? (retired[0] + ' announced retirement as a new rookie class enters the league.')
+        : 'A fresh draft class entered the NBA while veteran stars adjust to age.';
+    }
+
+    function runAwards() {
+      var pay = state.salary + state.endorsementAnnual;
+      state.cash += pay; state.totalEarnings += pay;
+      state.contractYears = Math.max(0, state.contractYears - 1);
+
+      var elig65 = state.seasonGames >= 65;
+      var t = state.trophies;
+      var pool = state.leagueRoster;
+      var rookies = pool.filter(function (p) { return p.isRookie === true; });
+
+      function pickWinner(arr, key, usedSet) {
+        var list = (arr && arr.length ? arr : pool).filter(function (p) { return !usedSet || !usedSet.has(p.name); }).slice().sort(function (a, b) { return (b[key] || b.ovr) - (a[key] || a.ovr); });
+        var chosen = list[Math.floor(Math.random() * Math.min(3, list.length))] || (arr && arr[0]) || pool[0];
+        if (usedSet && chosen) usedSet.add(chosen.name);
+        return chosen;
+      }
+      function fmtNpc(n) { return n.name + ' (' + n.abbr + ')'; }
+
+      var list = [];
+      state.seasonAwards = [];
+      var mvpTxt = '', fmvpTxt = '';
+      function add(key, label, cond, fallbackNpc, track) {
+        if (cond) {
+          t[key] += 1;
+          state.seasonAwards.push(label);
+          list.push({ label:label, text:'#' + state.jersey + ' ' + state.name + ' (' + (state.nbaTeamObj ? state.nbaTeamObj.abbr : 'NBA') + ')', mine:true });
+          if (track === 'MVP') mvpTxt = state.name;
+          if (track === 'FMVP') fmvpTxt = state.name;
+        } else {
+          var npc = fallbackNpc || pickWinner(pool, 'ovr');
+          list.push({ label:label, text:fmtNpc(npc), mine:false });
+          if (track === 'MVP') mvpTxt = npc.name;
+          if (track === 'FMVP') fmvpTxt = npc.name;
+        }
+      }
+
+      if (!elig65) list.push({ label:'65-GAME RULE', text:'INELIGIBLE (' + state.seasonGames + ' GP < 65)', mine:false });
+      add('mvps', 'League MVP', elig65 && state.ovr >= 91 && Math.random() < 0.48, pickWinner(pool, 'ovr'), 'MVP');
+      add('dpoys', 'DPOY', elig65 && state.stats.defense >= 87 && Math.random() < 0.45, pickWinner(pool, 'def'));
+
+      if (state.nbaYear === 1) {
+        var usedR = new Set();
+        add('roys', 'Rookie of the Year', elig65 && state.ovr >= 75 && Math.random() < 0.60, pickWinner(rookies, 'ovr'));
+        if (state.ovr >= 73) {
+          add('allRook1', 'All-Rookie 1st Team', true);
+          list.push({ label:'All-Rookie 2nd Team', text:fmtNpc(pickWinner(rookies, 'ovr', usedR)), mine:false });
+        } else {
+          list.push({ label:'All-Rookie 1st Team', text:fmtNpc(pickWinner(rookies, 'ovr', usedR)), mine:false });
+          add('allRook2', 'All-Rookie 2nd Team', true);
+        }
+      }
+
+      add('mips', 'Most Improved (MIP)', elig65 && state.nbaYear >= 2 && (state.ovr - state.lastYearOvr) >= 3 && Math.random() < 0.55, rand(pool));
+      add('smotys', 'Sixth Man (6MOTY)', elig65 && state.ovr >= 74 && state.ovr <= 82 && Math.random() < 0.35, rand(pool));
+      add('clutches', 'Clutch POTY', elig65 && state.stats.shooting >= 85 && Math.random() < 0.35, pickWinner(pool, 'sho'));
+      add('asMvps', 'All-Star Game MVP', state.ovr >= 85 && Math.random() < 0.25, pickWinner(pool, 'ovr'));
+      add('confMvps', 'ECF / WCF MVP', state.playoffStage >= 2 && state.playoffWonAll, pickWinner(pool, 'ovr'));
+      add('fmvps', 'Finals MVP', state.playoffWonAll, pickWinner(pool, 'ovr'), 'FMVP');
+
+      var usedNba = new Set();
+      if (elig65 && state.ovr >= 90) {
+        add('allNba1', 'All-NBA 1st Team', true);
+        list.push({ label:'All-NBA 2nd Team', text:fmtNpc(pickWinner(pool, 'ovr', usedNba)), mine:false });
+        list.push({ label:'All-NBA 3rd Team', text:fmtNpc(pickWinner(pool, 'ovr', usedNba)), mine:false });
+      } else if (elig65 && state.ovr >= 86) {
+        list.push({ label:'All-NBA 1st Team', text:fmtNpc(pickWinner(pool, 'ovr', usedNba)), mine:false });
+        add('allNba2', 'All-NBA 2nd Team', true);
+        list.push({ label:'All-NBA 3rd Team', text:fmtNpc(pickWinner(pool, 'ovr', usedNba)), mine:false });
+      } else if (elig65 && state.ovr >= 82) {
+        list.push({ label:'All-NBA 1st Team', text:fmtNpc(pickWinner(pool, 'ovr', usedNba)), mine:false });
+        list.push({ label:'All-NBA 2nd Team', text:fmtNpc(pickWinner(pool, 'ovr', usedNba)), mine:false });
+        add('allNba3', 'All-NBA 3rd Team', true);
+      } else {
+        list.push({ label:'All-NBA 1st Team', text:fmtNpc(pickWinner(pool, 'ovr', usedNba)), mine:false });
+        list.push({ label:'All-NBA 2nd Team', text:fmtNpc(pickWinner(pool, 'ovr', usedNba)), mine:false });
+        list.push({ label:'All-NBA 3rd Team', text:fmtNpc(pickWinner(pool, 'ovr', usedNba)), mine:false });
+      }
+
+      var usedDef = new Set();
+      if (elig65 && state.stats.defense >= 88) {
+        add('allDef1', 'All-Defensive 1st', true);
+        list.push({ label:'All-Defensive 2nd', text:fmtNpc(pickWinner(pool, 'def', usedDef)), mine:false });
+      } else if (elig65 && state.stats.defense >= 82) {
+        list.push({ label:'All-Defensive 1st', text:fmtNpc(pickWinner(pool, 'def', usedDef)), mine:false });
+        add('allDef2', 'All-Defensive 2nd', true);
+      } else {
+        list.push({ label:'All-Defensive 1st', text:fmtNpc(pickWinner(pool, 'def', usedDef)), mine:false });
+        list.push({ label:'All-Defensive 2nd', text:fmtNpc(pickWinner(pool, 'def', usedDef)), mine:false });
+      }
+
+      add('scoreLead', 'Scoring Title', state.stats.shooting >= 92 && Math.random() < 0.45, pickWinner(pool, 'sho'));
+      add('rebLead', 'Rebounding Title', (state.pos === 'C' || state.pos === 'PF') && state.stats.defense >= 88 && Math.random() < 0.4, pickWinner(pool, 'def'));
+      add('astLead', 'Assists Title', state.stats.playmaking >= 90 && Math.random() < 0.45, pickWinner(pool, 'ply'));
+      add('stlLead', 'Steals Title', state.stats.defense >= 90 && Math.random() < 0.3, pickWinner(pool, 'def'));
+      add('blkLead', 'Blocks Title', state.pos === 'C' && state.stats.defense >= 90 && Math.random() < 0.35, pickWinner(pool, 'def'));
+      add('threeLead', '3PT% Leader', state.stats.shooting >= 93 && Math.random() < 0.4, pickWinner(pool, 'sho'));
+
+      state.leagueHistory.push({ year:state.nbaYear, champ: state.playoffWonAll ? (state.nbaTeamObj ? state.nbaTeamObj.abbr : state.nbaTeam) : rand(NBA_TEAMS).abbr, fmvp:fmvpTxt, mvp:mvpTxt });
+      state.awardsData = list;
+      state.careerView = 'AWARDS';
+      state.shopWindow = 'OFFSEASON';
+      state.offseasonShopUsed = false;
+      state.shopRerolled = false;
+      state.shopStock = [];
+      state.pendingFA = [];
+      ageLeagueAndAddRookies();
+      renderCareer(); renderHUD();
+    }
+
+    // ==================== EVENT BINDINGS ====================
+    function bindAll() {
+      document.getElementById('player-name').addEventListener('input', updateCreationPreview);
+      document.getElementById('player-jersey').addEventListener('input', function () {
+        renderJerseyChips(); renderAvatarGallery(); updateCreationPreview();
+      });
+      document.getElementById('btn-rand-name').addEventListener('click', function () {
+        document.getElementById('player-name').value = rand(FIRST_NAMES) + ' ' + rand(LAST_NAMES);
+        updateCreationPreview();
+      });
+      document.getElementById('jersey-chips').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-jersey]');
+        if (!btn) return;
+        document.getElementById('player-jersey').value = btn.dataset.jersey;
+        renderJerseyChips(); renderAvatarGallery(); updateCreationPreview();
+      });
+      document.getElementById('avatar-gallery').addEventListener('click', function (e) {
+        var btn = e.target.closest('.avatar-preset-btn');
+        if (!btn) return;
+        window.selectAvatarPreset(btn.dataset.presetId);
+      });
+      document.getElementById('pos-tabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-pos]');
+        if (!btn) return;
+        creation.pos = btn.dataset.pos; creation.archIdx = 0; renderPosAndArch();
+      });
+      document.getElementById('arch-list').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-arch-idx]');
+        if (!btn) return;
+        creation.archIdx = Number(btn.dataset.archIdx); renderPosAndArch();
+      });
+      document.getElementById('tab-hs-nat').addEventListener('click', function () { creation.hsTab = 'nat'; creation.school = HS_NATIONAL_TOP10[0]; renderHSList(); });
+      document.getElementById('tab-hs-state').addEventListener('click', function () { creation.hsTab = 'state'; creation.school = HS_STATE_HUBS[0]; renderHSList(); });
+      document.getElementById('hs-list').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-hs-idx]');
+        if (!btn) return;
+        var arr = creation.hsTab === 'nat' ? HS_NATIONAL_TOP10 : HS_STATE_HUBS;
+        creation.school = arr[Number(btn.dataset.hsIdx)]; renderHSList();
+      });
+
+      document.getElementById('btn-to-step2').addEventListener('click', function () { showWizardStep(2); });
+      document.getElementById('btn-back-step1').addEventListener('click', function () { showWizardStep(1); });
+      document.getElementById('btn-to-step3').addEventListener('click', function () { showWizardStep(3); });
+      document.getElementById('btn-back-step2').addEventListener('click', function () { showWizardStep(2); });
+      document.getElementById('btn-start-career').addEventListener('click', startCareer);
+
+      document.getElementById('res-skip-btn').addEventListener('click', finishResultModal);
+      document.addEventListener('keydown', function (e) {
+        if (e.code === 'Space' && !document.getElementById('result-modal').classList.contains('hidden')) {
+          e.preventDefault(); finishResultModal();
+        }
+      });
+
+      document.getElementById('bottom-nav').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-nav]');
+        if (btn && state) switchPage(btn.dataset.nav);
+      });
+
+      document.getElementById('page-career').addEventListener('click', function (e) {
+        var ch = e.target.closest('[data-choice-idx]');
+        if (ch) { resolveChoice(Number(ch.dataset.choiceIdx)); return; }
+
+        var asw = e.target.closest('[data-asw-idx]');
+        if (asw) {
+          var ai = Number(asw.dataset.aswIdx);
+          if (ai === 0) { state.stats.playmaking = clamp(state.stats.playmaking + 1, 25, 99); state.hype = clamp(state.hype + 10, 0, 100); state.cash += 250000; state.totalEarnings += 250000; showToast('Rising Stars MVP buzz! +$250K'); }
+          else if (ai === 1) { state.stats.shooting = clamp(state.stats.shooting + 1, 25, 99); state.cash += 350000; state.totalEarnings += 350000; showToast('3-Point Contest showcase! +$350K'); }
+          else if (ai === 2) { state.stats.athleticism = clamp(state.stats.athleticism + 1, 25, 99); state.hype = clamp(state.hype + 14, 0, 100); state.cash += 350000; state.totalEarnings += 350000; showToast('Dunk Contest fireworks! +$350K'); }
+          else { state.fatigue = clamp(state.fatigue - 45, 0, 100); state.seasonGames = Math.min(82, state.seasonGames + 2); showToast('Rested & refreshed!'); }
+          state.ovr = calcOVR(state.stats);
+          state.careerView = 'EVENT';
+          renderCareer(); renderHUD();
+          return;
+        }
+
+        var col = e.target.closest('[data-col-idx]');
+        if (col) {
+          state.college = state.pendingOffers[Number(col.dataset.colIdx)];
+          state.phase = 'COLLEGE'; state.collegeYear = 1; state.age = 19;
+          state.mockHistory.push({ label:'NCAA Fr', pick: getMockPick(state) });
+          prepareQueue('COLLEGE', 4); renderCareer(); renderHUD(); return;
+        }
+
+        if (e.target.closest('#btn-declare-draft')) {
+          state.careerView = 'DRAFT_COMBINE'; renderCareer(); return;
+        }
+
+        if (e.target.closest('#btn-return-college')) {
+          var stayNil = (state.collegeYear === 1 ? 120000 : (state.collegeYear === 2 ? 220000 : 350000));
+          state.cash += stayNil; state.totalEarnings += stayNil;
+          state.collegeYear += 1; state.age += 1;
+          var yrShort = ['','Fr','So','Jr','Sr'][state.collegeYear] || 'Sr';
+          state.stats.shooting = clamp(state.stats.shooting + 1, 25, 99);
+          state.stats.playmaking = clamp(state.stats.playmaking + 1, 25, 99);
+          state.ovr = calcOVR(state.stats);
+          state.mockHistory.push({ label:'NCAA ' + yrShort, pick: getMockPick(state) });
+          showToast('Returned for ' + yrShort + ' yr! +' + fmtCash(stayNil) + ' NIL');
+          prepareQueue('COLLEGE', 4); renderCareer(); renderHUD(); return;
+        }
+
+        var comb = e.target.closest('[data-comb-idx]');
+        if (comb) {
+          var ci = Number(comb.dataset.combIdx);
+          if (ci === 0) { state.stats.playmaking = clamp(state.stats.playmaking + 2, 25, 99); state.hype = clamp(state.hype + 10, 0, 100); }
+          else if (ci === 1) { state.stats.shooting = clamp(state.stats.shooting + 2, 25, 99); state.stats.athleticism = clamp(state.stats.athleticism + 1, 25, 99); }
+          else { state.trust = clamp(state.trust + 12, 0, 100); state.stats.defense = clamp(state.stats.defense + 1, 25, 99); }
+          state.ovr = calcOVR(state.stats);
+          state.workoutTeams = shuffle(NBA_TEAMS).slice(0, 3);
+          state.careerView = 'DRAFT_WORKOUTS'; renderCareer(); renderHUD(); return;
+        }
+
+        var wo = e.target.closest('[data-wo-idx]');
+        if (wo) {
+          var wTeam = state.workoutTeams[Number(wo.dataset.woIdx)];
+          state.workoutBoostTeam = wTeam;
+          state.hype = clamp(state.hype + 6, 0, 100);
+          state.trust = clamp(state.trust + 6, 0, 100);
+          state.mockHistory.push({ label:'Workout', pick: getMockPick(state) });
+          showToast('Impressed the ' + wTeam.name + '!');
+          state.lotteryTop4 = shuffle(NBA_TEAMS).slice(0, 4);
+          state.careerView = 'DRAFT_LOTTERY'; renderCareer(); renderHUD(); return;
+        }
+
+        if (e.target.closest('#btn-run-draft')) {
+          state.draftPick = getMockPick(state);
+          if (state.workoutBoostTeam && Math.random() < 0.45) {
+            state.draftTeam = state.workoutBoostTeam;
+          } else {
+            state.draftTeam = state.draftPick <= 4 ? state.lotteryTop4[state.draftPick - 1] : rand(NBA_TEAMS);
+          }
+          state.careerView = 'DRAFT_NIGHT'; renderCareer(); return;
+        }
+
+        if (e.target.closest('#btn-to-draft-interview')) {
+          state.careerView = 'DRAFT_INTERVIEW'; renderCareer(); return;
+        }
+
+        var dint = e.target.closest('[data-dint-idx]');
+        if (dint) {
+          var di = Number(dint.dataset.dintIdx);
+          if (di === 0) { state.hype = clamp(state.hype + 12, 0, 100); state.cash += 150000; state.totalEarnings += 150000; showToast('Bold quote! +$150K sponsor buzz'); }
+          else if (di === 1) { state.trust = clamp(state.trust + 15, 0, 100); showToast('Coaches loved your maturity!'); }
+          else { state.hype = clamp(state.hype + 8, 0, 100); state.trust = clamp(state.trust + 8, 0, 100); state.cash += 100000; state.totalEarnings += 100000; showToast('Fan favorite! +$100K'); }
+          state.careerView = 'SUMMER_LEAGUE'; renderCareer(); renderHUD(); return;
+        }
+
+        var sl = e.target.closest('[data-sl-idx]');
+        if (sl) {
+          var si = Number(sl.dataset.slIdx);
+          if (si === 0) { state.stats.shooting = clamp(state.stats.shooting + 1, 25, 99); state.hype = clamp(state.hype + 8, 0, 100); }
+          else if (si === 1) { state.stats.playmaking = clamp(state.stats.playmaking + 1, 25, 99); state.trust = clamp(state.trust + 8, 0, 100); }
+          else { state.stats.defense = clamp(state.stats.defense + 1, 25, 99); state.stats.finishing = clamp(state.stats.finishing + 1, 25, 99); }
+          state.ovr = calcOVR(state.stats);
+          var sc = rookieScale(state.draftPick);
+          state.phase = 'NBA'; state.nbaYear = 1; state.age += 1;
+          state.nbaTeamObj = state.draftTeam; state.nbaTeam = state.draftTeam.name;
+          state.teamsPlayed = [state.nbaTeam];
+          state.salary = sc.sal; state.endorsementAnnual = sc.end; state.contractYears = sc.yrs;
+          state.cash += sc.bonus; state.totalEarnings += sc.bonus;
+          state.mockHistory.push({ label:'Drafted', pick: state.draftPick });
+          state.leagueRoster.forEach(function (p) { p.isRookie = false; });
+          state.leagueRoster = state.leagueRoster.concat(generateRookieClass(8));
+          prepareQueue('NBA', 5); renderCareer(); renderHUD(); return;
+        }
+
+        var poBtn = e.target.closest('[data-po-choice]');
+        if (poBtn) {
+          var pIdx = Number(poBtn.dataset.poChoice);
+          var bonusProb = pIdx === 0 ? (state.stats.shooting >= 82 ? 0.08 : -0.02) : (pIdx === 1 ? 0.04 : 0.02);
+          var winProb = clamp(0.45 + (state.ovr - 78) * 0.022 + bonusProb, 0.28, 0.88);
+          var stages = ['1R','Semis','CF','Finals'];
+          var won = Math.random() < winProb;
+          var chips = [];
+          if (won) {
+            state.playoffLog.push(stages[state.playoffStage] + ': WIN');
+            if (pIdx === 0) { state.hype = clamp(state.hype + 8, 0, 100); chips.push('HYPE +8'); }
+            else if (pIdx === 1) { state.trust = clamp(state.trust + 8, 0, 100); chips.push('TRUST +8'); }
+            else { state.stats.finishing = clamp(state.stats.finishing + 1, 25, 99); chips.push('FIN +1'); }
+            state.ovr = calcOVR(state.stats);
+            chips.push(stages[state.playoffStage] + ' SERIES WIN');
+            openResultModal('CLUTCH WIN', 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+              ['Buzzer winds down in the fourth...','You deliver a massive postseason play!','Series secured! On to the next round!'],
+              chips,
+              function () {
+                if (state.playoffStage >= 3) { state.playoffWonAll = true; state.trophies.rings += 1; runAwards(); }
+                else { state.playoffStage += 1; renderCareer(); renderHUD(); }
+              }, false);
+          } else {
+            state.playoffLog.push(stages[state.playoffStage] + ': OUT');
+            chips.push('ELIMINATED (' + stages[state.playoffStage] + ')');
+            openResultModal('HEARTBREAK', 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+              ['Final shot hangs on the rim...','The opponent locks down in crunch time.','Season ends here. Time to bounce back stronger.'],
+              chips,
+              function () { runAwards(); }, true);
+          }
+          return;
+        }
+
+        if (e.target.closest('#btn-to-offseason')) {
+          state.seasonSumTitle = 'NBA Year ' + state.nbaYear + ' · Age ' + state.age;
+          state.seasonSumStats = state.playoffStats || { ppg:18, rpg:5, apg:4 };
+          state.seasonSumRecap = state.playoffWonAll ? 'You hoisted the Larry O’Brien trophy and cemented a championship legacy!' : 'A gritty postseason run sets the stage for a huge offseason.';
+          state.seasonSumBtn = 'Enter Offseason Hub →';
+          state.seasonSumNext = 'OFFSEASON';
+          state.careerView = 'SEASON_SUMUP'; renderCareer(); return;
+        }
+
+        if (e.target.closest('#btn-sumup-next')) {
+          if (state.seasonSumNext === 'HS_SR') { state.age = 18; state.mockHistory.push({ label:'HS Sr', pick: getMockPick(state) }); prepareQueue('HS', 4); }
+          else if (state.seasonSumNext === 'OFFERS') { state.pendingOffers = shuffle(NCAA_COLLEGES).slice(0, 5); state.careerView = 'OFFERS'; }
+          else if (state.seasonSumNext === 'DECLARE_CHOICE') { state.careerView = 'DECLARE_CHOICE'; }
+          else if (state.seasonSumNext === 'DRAFT_COMBINE') { state.careerView = 'DRAFT_COMBINE'; }
+          else { state.careerView = 'OFFSEASON'; }
+          renderCareer(); renderHUD(); return;
+        }
+
+        if (e.target.closest('#btn-off-shop')) { switchPage('shop'); return; }
+        if (e.target.closest('#btn-off-contract')) { switchPage('contract'); return; }
+        if (e.target.closest('#btn-next-season')) {
+          if (state.contractYears <= 0) { switchPage('contract'); showToast('Sign a contract first!'); return; }
+          state.lastYearOvr = state.ovr; state.age += 1; state.nbaYear += 1;
+          if (state.age >= 32) {
+            state.stats.athleticism = clamp(state.stats.athleticism - 2, 42, 99);
+            state.stats.finishing = clamp(state.stats.finishing - 1, 45, 99);
+            state.stats.playmaking = clamp(state.stats.playmaking + 1, 25, 99);
+            state.ovr = calcOVR(state.stats);
+          }
+          state.shopWindow = null;
+          prepareQueue('NBA', 5); renderCareer(); renderHUD(); return;
+        }
+        if (e.target.closest('#btn-retire')) { state.careerView = 'RETIRED'; renderCareer(); return; }
+        if (e.target.closest('#btn-new-career')) {
+          state = null;
+          document.getElementById('game-screen').classList.add('hidden');
+          document.getElementById('bottom-nav').classList.add('hidden');
+          document.getElementById('creation-screen').classList.remove('hidden');
+          showWizardStep(1);
+        }
+      });
+
+      document.getElementById('page-shop').addEventListener('click', function (e) {
+        if (e.target.closest('#btn-shop-reroll') && !state.shopRerolled) {
+          state.shopRerolled = true; rollShopStock(); renderShop(); return;
+        }
+        var buy = e.target.closest('[data-buy-idx]');
+        if (!buy) return;
+        var entry = state.shopStock[Number(buy.dataset.buyIdx)];
+        var it = entry.item;
+        if (state.cash < it.cost) { showToast('Not enough cash!'); return; }
+        state.cash -= it.cost;
+        var bonus = entry.limited ? 1 : 0;
+        state.stats[it.stat] = clamp(state.stats[it.stat] + it.gain + bonus, 25, 99);
+        if (it.fat) state.fatigue = clamp(state.fatigue + it.fat, 0, 100);
+        if (it.hype) state.hype = clamp(state.hype + it.hype, 0, 100);
+        state.ovr = calcOVR(state.stats);
+        state.offseasonShopUsed = true;
+        state.shopWindow = null;
+        showToast('Bought ' + it.name + '! Shop closed (1/1).');
+        renderShop(); renderHUD();
+      });
+
+      document.getElementById('page-contract').addEventListener('click', function (e) {
+        var fa = e.target.closest('[data-fa-idx]');
+        if (fa) {
+          var o = state.pendingFA[Number(fa.dataset.faIdx)];
+          state.nbaTeamObj = o.team; state.nbaTeam = o.team.name;
+          if (state.teamsPlayed.indexOf(o.team.name) === -1) state.teamsPlayed.push(o.team.name);
+          state.salary = o.annual; state.contractYears = o.years;
+          state.pendingFA = []; showToast('Signed with ' + o.team.name + '!');
+          renderContract(); renderHUD(); return;
+        }
+        if (e.target.closest('#btn-req-trade')) {
+          generateTradeOffers();
+          showToast('Your agent gathered trade packages!');
+          renderContract(); return;
+        }
+        if (e.target.closest('#btn-withdraw-trade')) {
+          state.tradeRequested = false;
+          state.pendingTrades = [];
+          state.trust = clamp(state.trust + 4, 0, 100);
+          showToast('Trade request withdrawn. Trust +4!');
+          renderContract(); renderHUD(); return;
+        }
+        var trBtn = e.target.closest('[data-trade-idx]');
+        if (trBtn) {
+          var tr = state.pendingTrades[Number(trBtn.dataset.tradeIdx)];
+          if (!tr) return;
+          var accepted = Math.random() * 100 <= tr.odds;
+          if (accepted) {
+            state.nbaTeamObj = tr.team;
+            state.nbaTeam = tr.team.name;
+            if (state.teamsPlayed.indexOf(tr.team.name) === -1) state.teamsPlayed.push(tr.team.name);
+            state.hype = clamp(state.hype + tr.hypeDelta, 0, 100);
+            state.trust = clamp(state.trust + tr.trustDelta, 0, 100);
+            if (tr.endBonus) state.endorsementAnnual += tr.endBonus;
+            state.leagueNews = state.name + ' was traded to the ' + tr.team.name + ' in a blockbuster ' + tr.type.toLowerCase() + ' deal!';
+            state.tradeRequested = false;
+            state.pendingTrades = [];
+            showToast('Trade Accepted! Welcome to ' + tr.team.name + '!');
+          } else {
+            state.trust = clamp(state.trust - 6, 0, 100);
+            state.pendingTrades = state.pendingTrades.filter(function (x, idx) { return idx !== Number(trBtn.dataset.tradeIdx); });
+            if (!state.pendingTrades.length) state.tradeRequested = false;
+            showToast(tr.team.name + ' deal fell through! Trust -6.');
+          }
+          renderContract(); renderHUD(); return;
+        }
+      });
+
+      // Initial render
+      renderJerseyChips();
+      renderAvatarGallery();
+      renderPosAndArch();
+      renderHSList();
+      updateCreationPreview();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindAll);
+    } else {
+      bindAll();
+    }
+  })();
+  </script>
+</body>
+</html>
